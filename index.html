@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
-<title>Dein Adventskalender ❤️</title>
+<title>Anjas Adventskalender ❤️</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -120,7 +120,8 @@
     visibility: hidden;
     transition: visibility 0s .9s; /* bleibt sichtbar, bis die Tür wieder zu ist */
   }
-  .door-wrap.open .door-back { visibility: visible; transition-delay: 0s; }
+  /* offen – oder schon mal geöffnet: dann schimmert das Bild verschwommen durch die Glastür */
+  .door-wrap.open .door-back, .door-wrap.seen .door-back { visibility: visible; transition-delay: 0s; }
   .door-back.photo::after {
     content: '♥'; position: absolute; right: 8px; bottom: 6px;
     font-size: .9rem; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6);
@@ -321,7 +322,7 @@
 <header>
   <div>
     <div class="eyebrow">Adventskalender 2026</div>
-    <h1>Für dich, mein Schatz</h1>
+    <h1>Schönen 1.Dezember, Maus!</h1>
   </div>
   <div class="countdown" id="countdown"></div>
 </header>
@@ -361,12 +362,10 @@ const DAYS = {
   1: {
     title: "Erinnerst du dich?",
     html: `
-      <p>Hallo meine Liebe, heute geht's los: 24 Türchen, jeden Tag
-         eine kleine Überraschung nur für dich.</p>
-      <p>Den Anfang macht unsere Reise nach Finnland vor einem Jahr –
-         Tiefschnee, Huskys, Nordlichter und dieses unfassbare Licht. ❄️</p>
-      <p>Danke, dass ich das mit dir erleben durfte.</p>
-      <p class="signature">Dein Tobias</p>
+      <p>Hallo Maus, nachdem ich das dieses Jahr etwas verhaut habe (sorry nochmal), hab ich dir einen kleinen personalisierten Adventskalender gemacht. An dem Jeden Tag eine neue kleine Überaschung steckt.</p>
+      <p>Heute vor ca. einem Jahr waren wir im schönen Winterwunderland in Finnland ❄️</p>
+      <p>Das war wirklich einer der schönsten Urlaube die wir bis jetzt gemacht haben.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
     `,
     album: [
       { src: "bilder/tag1/finnland-01.jpg", caption: "Auf dem Weg in den Norden 🚆" },
