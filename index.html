@@ -224,26 +224,26 @@
   .voucher strong { display: block; color: var(--warm); margin-bottom: 4px; }
 
   /* ----- Dialog mit Fotoalbum: füllt den Bildschirm, ohne Scrollen ----- */
-  .modal.has-album {
+  .modal.has-media {
     width: min(1500px, 100%);
     height: min(900px, 100%);
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 400px);
   }
-  .modal.has-album .m-media { order: 0; min-height: 0; padding: 14px 0 14px 14px; }
-  .modal.has-album .m-text { order: 1; justify-content: center; overflow: hidden; }
+  .modal.has-media .m-media { order: 0; min-height: 0; padding: 14px 0 14px 14px; }
+  .modal.has-media .m-text { order: 1; justify-content: center; overflow: hidden; }
 
   @media (max-aspect-ratio: 1/1) {
-    .modal.has-album {
+    .modal.has-media {
       height: 100%;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);
     }
-    .modal.has-album .m-text { order: 0; padding: 18px 18px 6px; justify-content: flex-start; }
-    .modal.has-album .m-media { order: 1; padding: 6px 10px 10px; }
-    .modal.has-album .m-text h2 { font-size: 1.5rem; margin-bottom: 8px; }
-    .modal.has-album .m-body { font-size: .86rem; line-height: 1.5; }
-    .modal.has-album .signature { font-size: 1.1rem; margin-top: .4em; }
+    .modal.has-media .m-text { order: 0; padding: 18px 18px 6px; justify-content: flex-start; }
+    .modal.has-media .m-media { order: 1; padding: 6px 10px 10px; }
+    .modal.has-media .m-text h2 { font-size: 1.5rem; margin-bottom: 8px; }
+    .modal.has-media .m-body { font-size: .86rem; line-height: 1.5; }
+    .modal.has-media .signature { font-size: 1.1rem; margin-top: .4em; }
   }
 
   /* ---------- Fotoalbum ---------- */
@@ -300,6 +300,29 @@
   @media (max-height: 620px) { .album-thumbs { display: none; } }
   @media (max-width: 480px) { .album-btn { width: 36px; height: 36px; font-size: 1.1rem; } }
 
+  /* ---------- Rubbellos ---------- */
+  .scratch { height: 100%; display: flex; align-items: center; justify-content: center; }
+  .scratch-card {
+    position: relative; width: 100%; height: 100%; flex-shrink: 0;
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0,0,0,.45), 0 0 70px rgba(106,168,255,.2);
+    visibility: hidden;
+  }
+  .scratch-card.ready { visibility: visible; animation: fade .4s; }
+  .scratch-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scratch-card canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    touch-action: none; transition: opacity .8s ease;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ffd27a' stroke='%23b98327' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23e0a945' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, pointer;
+  }
+  .scratch-card.revealed canvas { opacity: 0; pointer-events: none; }
+  .scratch-card .album-caption { opacity: 0; transition: opacity .6s .4s; }
+  .scratch-card.revealed .album-caption { opacity: 1; }
+  .door-back.foil { background: linear-gradient(135deg, var(--aurora1), var(--aurora2) 55%, var(--aurora3)); }
+
+  .confetti { position: fixed; z-index: 15; pointer-events: none; width: 8px; height: 12px; border-radius: 2px; }
+  .confetti.heart { width: auto; height: auto; background: none; font-size: 16px; line-height: 1; }
+
   /* ---------- Hinweis ---------- */
   .toast {
     position: fixed; bottom: 24px; left: 50%; z-index: 20;
@@ -347,6 +370,9 @@
      html:   Text (kurz halten, damit nichts gescrollt werden muss)
      album:  (optional) Fotos  [ { src: "...", caption: "..." }, ... ]
              → Fotos groß links, Text rechts (am Handy: Text oben)
+     scratch:(optional) Rubbellos  { src: "...", caption: "..." }
+             → ein Foto unter einer Glitzerfolie zum Freirubbeln;
+               caption erscheint erst, wenn das Bild aufgedeckt ist
 
    Bausteine für html:
      Bild:        <img src="bilder/tag2.jpg" alt="">
@@ -384,7 +410,15 @@ const DAYS = {
       { src: "bilder/tag1/finnland-14.jpg", caption: "Bereit für die Schneemobil-Tour" }
     ]
   },
-  // 2: { title: "...", html: `...` },
+  2: {
+    title: "Rubbel mal …",
+    html: `
+      <p>Heute gibt's kein ganzes Album, sondern nur ein einziges Bild – aber das musst du dir erst freirubbeln 😉</p>
+      <p>Einfach mit dem Finger über die Folie wischen.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    scratch: { src: "bilder/tag2/sportler.jpg", caption: "ACHTUNG! Profisportler mit kaputten Knien 🩹" }
+  },
 };
 
 /* Monat & Jahr des Kalenders (Monat: 12 = Dezember) */
@@ -415,8 +449,9 @@ function unlockedUntil() {
 }
 
 const STORAGE_KEY = 'advent-opened-' + YEAR;
-function getOpened() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
-function saveOpened(l) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); } catch {} }
+const SCRATCH_KEY = 'advent-scratched-' + YEAR;
+function loadList(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
+function saveList(key, l) { try { localStorage.setItem(key, JSON.stringify(l)); } catch {} }
 
 const calendar = document.getElementById('calendar');
 const modalBg = document.getElementById('modalBg');
@@ -424,7 +459,8 @@ const modal = document.getElementById('modal');
 const modalContent = document.getElementById('modalContent');
 const toast = document.getElementById('toast');
 const maxDay = unlockedUntil();
-let opened = getOpened();
+let opened = loadList(STORAGE_KEY);
+let scratched = loadList(SCRATCH_KEY);
 
 /* Countdown bis Heiligabend */
 (function () {
@@ -438,7 +474,22 @@ let opened = getOpened();
   else el.innerHTML = `Frohe Weihnachten ❤️`;
 })();
 
+/* Rückseite eines Türchens: erstes Albumfoto, aufgedecktes Rubbelbild, Glitzerfolie oder Symbol */
+function paintDoorBack(wrap, day) {
+  const entry = DAYS[day];
+  const back = wrap.querySelector('.door-back');
+  const cover = !entry ? null
+    : entry.album && entry.album[0] ? entry.album[0].src
+    : entry.scratch && scratched.includes(day) ? entry.scratch.src
+    : null;
+  const foil = !cover && entry && entry.scratch;
+  back.className = 'door-back' + (cover ? ' photo' : foil ? ' foil' : '');
+  back.style.backgroundImage = cover ? `url('${cover}')` : '';
+  back.textContent = cover ? '' : foil ? '✨' : day === 24 ? '🎁' : day === 6 ? '🎅' : '❤️';
+}
+
 /* Türchen bauen */
+const wraps = {};
 ORDER.forEach(day => {
   const wrap = document.createElement('div');
   wrap.className = 'door-wrap';
@@ -446,13 +497,9 @@ ORDER.forEach(day => {
   if (WIDE_DOORS.includes(day)) wrap.classList.add('wide');
   if (opened.includes(day) && day <= maxDay) wrap.classList.add('seen');
 
-  const entry = DAYS[day];
-  const cover = entry && entry.album && entry.album[0] ? entry.album[0].src : null;
-  wrap.innerHTML = `
-    <div class="door-back ${cover ? 'photo' : ''}" ${cover ? `style="background-image:url('${cover}')"` : ''}>
-      ${cover ? '' : (day === 24 ? '🎁' : day === 6 ? '🎅' : '❤️')}
-    </div>
-    <div class="door">${day}</div>`;
+  wrap.innerHTML = `<div class="door-back"></div><div class="door">${day}</div>`;
+  paintDoorBack(wrap, day);
+  wraps[day] = wrap;
 
   wrap.querySelector('.door').addEventListener('click', () => tryOpen(day, wrap));
   calendar.appendChild(wrap);
@@ -479,7 +526,7 @@ function tryOpen(day, wrap) {
   shutDoor();
   wrap.classList.add('open');
   openWrap = wrap;
-  if (!opened.includes(day)) { opened.push(day); saveOpened(opened); }
+  if (!opened.includes(day)) { opened.push(day); saveList(STORAGE_KEY, opened); }
   setTimeout(() => { if (openWrap === wrap) showDay(day); }, 700);
 }
 
@@ -494,14 +541,19 @@ function showDay(day) {
       <h2>${entry.title}</h2>
       <div class="m-body">${entry.html}</div>
     </div>`;
-  modal.classList.toggle('has-album', !!entry.album);
-  modalContent.innerHTML = entry.album ? `<div class="m-media"><div class="album"></div></div>${text}` : text;
-  if (entry.album) buildAlbum(modalContent.querySelector('.album'), entry.album);
+  const media = entry.album ? 'album' : entry.scratch ? 'scratch' : null;
+  modal.classList.toggle('has-media', !!media);
+  modalContent.innerHTML = media ? `<div class="m-media"><div class="${media}"></div></div>${text}` : text;
+  if (media === 'album') buildAlbum(modalContent.querySelector('.album'), entry.album);
+  if (media === 'scratch') buildScratch(modalContent.querySelector('.scratch'), day, entry.scratch);
   modalBg.classList.add('show');
 }
 
+/* Aufräumen für Album/Rubbellos (Tastatur-Handler, ResizeObserver) */
+let mediaCleanup = null;
+
 function closeModal() {
-  if (albumKeyHandler) { document.removeEventListener('keydown', albumKeyHandler); albumKeyHandler = null; }
+  if (mediaCleanup) { mediaCleanup(); mediaCleanup = null; }
   modalBg.classList.remove('show');
   modalContent.querySelectorAll('video, audio').forEach(m => m.pause());
   modalContent.innerHTML = '';
@@ -512,7 +564,6 @@ modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 /* ---------- Fotoalbum ---------- */
-let albumKeyHandler = null;
 function buildAlbum(el, photos) {
   el.innerHTML = `
     <div class="album-stage">
@@ -559,12 +610,163 @@ function buildAlbum(el, photos) {
     startX = null;
   });
 
-  albumKeyHandler = e => {
+  const onKey = e => {
     if (e.key === 'ArrowRight') show(cur + 1);
     if (e.key === 'ArrowLeft') show(cur - 1);
   };
-  document.addEventListener('keydown', albumKeyHandler);
+  document.addEventListener('keydown', onKey);
+  mediaCleanup = () => document.removeEventListener('keydown', onKey);
   show(0);
+}
+
+/* ---------- Rubbellos ---------- */
+function buildScratch(el, day, card) {
+  let finished = scratched.includes(day);
+  el.innerHTML = `
+    <div class="scratch-card ${finished ? 'revealed' : ''}">
+      <img src="${card.src}" alt="">
+      ${finished ? '' : '<canvas></canvas>'}
+      ${card.caption ? `<div class="album-caption">${card.caption}</div>` : ''}
+    </div>`;
+  const box = el.querySelector('.scratch-card');
+  const img = box.querySelector('img');
+  const canvas = box.querySelector('canvas');
+  const ctx = canvas && canvas.getContext('2d');
+  const COLS = 24;            // Raster, um zu messen, wie viel schon freigerubbelt ist
+  const THRESHOLD = .55;      // ab 55 % deckt sich das Bild von selbst auf
+  let w = 0, h = 0, rows = 0, cells = null, hit = 0, last = null;
+
+  /* Karte so groß wie möglich, im Seitenverhältnis des Fotos */
+  function fit() {
+    const aw = el.clientWidth, ah = el.clientHeight;
+    if (!img.naturalWidth || !aw || !ah) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    let nw = aw, nh = aw / ratio;
+    if (nh > ah) { nh = ah; nw = ah * ratio; }
+    nw = Math.round(nw); nh = Math.round(nh);
+    box.style.width = nw + 'px'; box.style.height = nh + 'px';
+    if (canvas && !finished) sizeCanvas(nw, nh);
+    box.classList.add('ready');
+  }
+
+  function sizeCanvas(nw, nh) {
+    if (nw === w && nh === h) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    let old = null;
+    if (w) { // bisheriges Gerubbel beim Drehen/Größenändern mitnehmen
+      old = document.createElement('canvas');
+      old.width = canvas.width; old.height = canvas.height;
+      old.getContext('2d').drawImage(canvas, 0, 0);
+    }
+    w = nw; h = nh;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (old) { ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(old, 0, 0, w, h); }
+    else paintFoil();
+    if (!cells) { rows = Math.max(1, Math.round(COLS * h / w)); cells = new Uint8Array(COLS * rows); }
+  }
+
+  function paintFoil() {
+    ctx.globalCompositeOperation = 'source-over';
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#3fcfa4'); g.addColorStop(.5, '#5a8ff0'); g.addColorStop(1, '#a874f0');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const sheen = ctx.createLinearGradient(0, h, w, 0);
+    [[0, 0], [.3, .28], [.42, .04], [.6, .22], [.75, 0], [1, .15]]
+      .forEach(([p, a]) => sheen.addColorStop(p, `rgba(255,255,255,${a})`));
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+    for (let i = 0, n = w * h / 700; i < n; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * .55})`;
+      ctx.beginPath();
+      ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.3 + .3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const fs = Math.min(Math.max(26, Math.min(w, h) * .11), w / 8.5);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(7,11,24,.4)'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#fff';
+    ctx.font = `italic 400 ${fs}px Fraunces, Georgia, serif`;
+    ctx.fillText('Rubbel mich frei', w / 2, h / 2 - fs * .25);
+    ctx.font = `400 ${Math.max(13, fs * .34)}px Inter, system-ui, sans-serif`;
+    ctx.fillText('Da versteckt sich etwas … ✨', w / 2, h / 2 + fs * .75);
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+
+  function scratchTo(p) {
+    const r = Math.max(18, Math.min(w, h) * .065);
+    const from = last || p;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = r * 2;
+    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(p.x + .01, p.y); ctx.stroke();
+    const steps = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / (r / 2)));
+    for (let s = 0; s <= steps; s++) mark(from.x + (p.x - from.x) * s / steps, from.y + (p.y - from.y) * s / steps, r);
+    last = p;
+    if (hit / cells.length >= THRESHOLD) reveal();
+  }
+
+  function mark(x, y, r) {
+    const cw = w / COLS, ch = h / rows;
+    const c0 = Math.max(0, Math.floor((x - r) / cw)), c1 = Math.min(COLS - 1, Math.floor((x + r) / cw));
+    const r0 = Math.max(0, Math.floor((y - r) / ch)), r1 = Math.min(rows - 1, Math.floor((y + r) / ch));
+    for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) {
+      const k = j * COLS + i;
+      if (!cells[k] && Math.hypot((i + .5) * cw - x, (j + .5) * ch - y) <= r) { cells[k] = 1; hit++; }
+    }
+  }
+
+  function reveal() {
+    if (finished) return;
+    finished = true; last = null;
+    box.classList.add('revealed');
+    if (!scratched.includes(day)) { scratched.push(day); saveList(SCRATCH_KEY, scratched); }
+    if (wraps[day]) paintDoorBack(wraps[day], day);
+    confetti(box.getBoundingClientRect());
+    setTimeout(() => canvas.remove(), 900);
+  }
+
+  if (canvas) {
+    const pos = e => {
+      const b = canvas.getBoundingClientRect();
+      return { x: (e.clientX - b.left) * w / b.width, y: (e.clientY - b.top) * h / b.height };
+    };
+    canvas.addEventListener('pointerdown', e => {
+      if (finished || !w) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      last = null; scratchTo(pos(e));
+    });
+    canvas.addEventListener('pointermove', e => { if (last && !finished) scratchTo(pos(e)); });
+    canvas.addEventListener('pointerup', () => { last = null; });
+    canvas.addEventListener('pointercancel', () => { last = null; });
+  }
+
+  const ro = new ResizeObserver(fit);
+  ro.observe(el);
+  img.addEventListener('load', fit);
+  mediaCleanup = () => ro.disconnect();
+}
+
+/* ---------- Konfetti ---------- */
+function confetti(rect) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#5ef2c0', '#6aa8ff', '#c38bff', '#ffb38a', '#ffffff'];
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  const spread = Math.max(rect.width, rect.height) * .7;
+  for (let i = 0; i < 90; i++) {
+    const p = document.createElement('span');
+    const color = colors[i % colors.length];
+    if (i % 6 === 0) { p.className = 'confetti heart'; p.textContent = '♥'; p.style.color = color; }
+    else { p.className = 'confetti'; p.style.background = color; }
+    p.style.left = cx + 'px'; p.style.top = cy + 'px';
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * spread;
+    const dx = Math.cos(a) * v, dy = Math.sin(a) * v - 80, spin = (Math.random() - .5) * 1080;
+    p.animate([
+      { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${spin}deg)`, opacity: 1, offset: .6 },
+      { transform: `translate(calc(-50% + ${dx * 1.1}px), calc(-50% + ${dy + 160}px)) rotate(${spin * 1.3}deg) scale(.6)`, opacity: 0 }
+    ], { duration: 1400 + Math.random() * 900, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => p.remove();
+  }
 }
 
 /* ---------- Hinweis ---------- */
