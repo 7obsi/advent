@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
+<title>Dein Adventskalender ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #070b18;
+    --glass: rgba(255, 255, 255, .06);
+    --glass-strong: rgba(255, 255, 255, .1);
+    --line: rgba(255, 255, 255, .14);
+    --text: #eef1fb;
+    --muted: rgba(238, 241, 251, .62);
+    --aurora1: #5ef2c0;
+    --aurora2: #6aa8ff;
+    --aurora3: #c38bff;
+    --warm: #ffb38a;
+    --radius: clamp(10px, 1.6vmin, 18px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    height: 100vh; height: 100dvh;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--night);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Nordlicht-Hintergrund ---------- */
+  .aurora { position: fixed; inset: -20%; z-index: 0; pointer-events: none; filter: blur(80px); opacity: .55; }
+  .aurora span {
+    position: absolute; border-radius: 50%;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  .aurora span:nth-child(1) { width: 55vw; height: 40vh; left: 10%; top: 5%;  background: var(--aurora1); opacity: .35; }
+  .aurora span:nth-child(2) { width: 50vw; height: 45vh; right: 5%; top: 15%; background: var(--aurora2); opacity: .3; animation-duration: 28s; }
+  .aurora span:nth-child(3) { width: 45vw; height: 40vh; left: 30%; bottom: 0; background: var(--aurora3); opacity: .25; animation-duration: 34s; }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(8vw, 6vh) scale(1.15); }
+  }
+
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+  /* ---------- Kopfbereich ---------- */
+  header {
+    position: relative; z-index: 2; flex-shrink: 0;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    padding: clamp(14px, 3.5vh, 40px) clamp(16px, 4vw, 56px) clamp(10px, 2.2vh, 24px);
+  }
+  .eyebrow {
+    font-size: clamp(.65rem, 1.4vh, .8rem); letter-spacing: .22em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  header h1 {
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 400;
+    font-size: clamp(1.7rem, min(5vw, 6vh), 3.6rem); line-height: 1.05;
+    background: linear-gradient(100deg, #fff 10%, var(--aurora1) 45%, var(--aurora2) 70%, var(--aurora3));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .countdown {
+    text-align: right; flex-shrink: 0;
+    padding: 10px 16px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: clamp(.72rem, 1.6vh, .9rem); color: var(--muted); white-space: nowrap;
+  }
+  .countdown b { color: var(--text); font-weight: 600; }
+  @media (max-width: 640px) {
+    header { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+    .countdown { padding: 6px 12px; }
+  }
+
+  /* ---------- Kalender ---------- */
+  .stage {
+    position: relative; z-index: 2;
+    flex: 1; min-height: 0;
+    padding: 0 clamp(12px, 4vw, 56px) clamp(12px, 3.5vh, 40px);
+    display: flex; align-items: center; justify-content: center;
+    container-type: size;
+  }
+  .calendar {
+    --cols: 6; --rows: 5;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    grid-template-rows: repeat(var(--rows), 1fr);
+    grid-auto-flow: dense;
+    gap: clamp(6px, 1.3vmin, 16px);
+    width: min(100cqw, 100cqh * 2.3, 1700px);
+    height: 100cqh;
+  }
+  /* breite Bildschirme: 8 x 4 */
+  @container (min-aspect-ratio: 29/20) {
+    .calendar { --cols: 8; --rows: 4; }
+    .door-wrap.wide { grid-column: span 2; }
+  }
+  /* Hochformat: 5 x 6 */
+  @container (max-aspect-ratio: 9/10) {
+    .calendar { --cols: 5; --rows: 6; }
+  }
+
+  .door-wrap { position: relative; perspective: 1000px; min-width: 0; min-height: 0; }
+  .door-wrap.big { grid-column: span 2; grid-row: span 2; }
+
+  .door-back {
+    position: absolute; inset: 0; border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(94,242,192,.25), rgba(195,139,255,.25)) center/cover;
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(1.2rem, 4cqmin, 2.4rem);
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0s .9s; /* bleibt sichtbar, bis die Tür wieder zu ist */
+  }
+  .door-wrap.open .door-back { visibility: visible; transition-delay: 0s; }
+  .door-back.photo::after {
+    content: '♥'; position: absolute; right: 8px; bottom: 6px;
+    font-size: .9rem; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6);
+  }
+
+  .door {
+    position: absolute; inset: 0; border-radius: var(--radius);
+    background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.03));
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12);
+    display: flex; align-items: flex-end; justify-content: flex-start;
+    padding: clamp(6px, 1.4vmin, 16px) clamp(8px, 1.6vmin, 18px);
+    font-family: 'Fraunces', serif; font-weight: 300;
+    font-size: clamp(1.2rem, 5.2cqmin, 3rem); line-height: 1;
+    color: var(--text);
+    cursor: pointer; user-select: none;
+    transform-origin: left center;
+    transition: transform .9s cubic-bezier(.3,.1,.2,1), background .3s, border-color .3s;
+    backface-visibility: hidden;
+  }
+  .door-wrap.big .door { font-size: clamp(2.2rem, 11cqmin, 6rem); }
+  .door:hover { background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.06)); border-color: rgba(255,255,255,.3); }
+  .door-wrap.open .door { transform: rotateY(-100deg); pointer-events: none; }
+
+  /* schon geöffnetes Türchen: Tür ist wieder zu, kleines Nordlicht-Herz in der Ecke */
+  .door-wrap.seen .door::after {
+    content: ''; position: absolute;
+    top: clamp(6px, 1.4vmin, 14px); right: clamp(6px, 1.4vmin, 14px);
+    width: clamp(12px, 3cqmin, 22px); aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--aurora1), var(--aurora2) 55%, var(--aurora3));
+    -webkit-mask: var(--heart) center / contain no-repeat;
+            mask: var(--heart) center / contain no-repeat;
+  }
+  .door-wrap.big.seen .door::after { width: clamp(16px, 5cqmin, 34px); }
+  .door-wrap.fresh .door::after { animation: heart-in .6s .75s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes heart-in { from { transform: scale(0); opacity: 0; } }
+  :root {
+    --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+  }
+
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* ---------- Dialog ---------- */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(4, 6, 14, .72);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center;
+    padding: max(12px, 2vmin);
+  }
+  .modal-bg.show { display: flex; animation: fade .3s; }
+  @keyframes fade { from { opacity: 0; } }
+
+  .modal {
+    position: relative;
+    width: min(620px, 100%);
+    max-height: 100%;
+    display: flex; flex-direction: column;
+    background: linear-gradient(160deg, rgba(30,38,66,.92), rgba(12,16,32,.94));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+    overflow: hidden;
+    animation: pop .45s cubic-bezier(.2,1.3,.4,1);
+  }
+  @keyframes pop { from { transform: translateY(20px) scale(.96); opacity: 0; } }
+
+  .close {
+    position: absolute; top: 12px; right: 12px; z-index: 5;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(0,0,0,.35); border: 1px solid var(--line);
+    color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .close:hover { background: rgba(255,255,255,.15); }
+
+  .m-text { padding: clamp(20px, 3.5vh, 36px) clamp(20px, 3vw, 36px); display: flex; flex-direction: column; min-height: 0; }
+  .day-label {
+    font-size: .72rem; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--aurora1); margin-bottom: 6px;
+  }
+  .m-text h2 {
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 400;
+    font-size: clamp(1.6rem, 4vh, 2.4rem); line-height: 1.1; margin-bottom: clamp(10px, 2vh, 18px);
+    padding-right: 36px;
+  }
+  .m-body { color: rgba(238,241,251,.82); font-size: clamp(.86rem, 1.9vh, 1rem); line-height: 1.6; }
+  .m-body p + p { margin-top: .7em; }
+  .m-body img, .m-body video, .m-body iframe { width: 100%; border: 0; border-radius: 12px; margin: 10px 0; display: block; }
+  .signature {
+    font-family: 'Fraunces', serif; font-style: italic; font-size: 1.3rem;
+    color: var(--warm); margin-top: .8em;
+  }
+  .voucher {
+    margin: 14px 0; padding: 16px; border-radius: 14px; text-align: center;
+    border: 1px dashed rgba(255,179,138,.6); background: rgba(255,179,138,.08);
+  }
+  .voucher strong { display: block; color: var(--warm); margin-bottom: 4px; }
+
+  /* ----- Dialog mit Fotoalbum: füllt den Bildschirm, ohne Scrollen ----- */
+  .modal.has-album {
+    width: min(1500px, 100%);
+    height: min(900px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 400px);
+  }
+  .modal.has-album .m-media { order: 0; min-height: 0; padding: 14px 0 14px 14px; }
+  .modal.has-album .m-text { order: 1; justify-content: center; overflow: hidden; }
+
+  @media (max-aspect-ratio: 1/1) {
+    .modal.has-album {
+      height: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .modal.has-album .m-text { order: 0; padding: 18px 18px 6px; justify-content: flex-start; }
+    .modal.has-album .m-media { order: 1; padding: 6px 10px 10px; }
+    .modal.has-album .m-text h2 { font-size: 1.5rem; margin-bottom: 8px; }
+    .modal.has-album .m-body { font-size: .86rem; line-height: 1.5; }
+    .modal.has-album .signature { font-size: 1.1rem; margin-top: .4em; }
+  }
+
+  /* ---------- Fotoalbum ---------- */
+  .album { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .album-stage {
+    position: relative; flex: 1; min-height: 0;
+    border-radius: 16px; overflow: hidden;
+    background: #05070f;
+    touch-action: pan-y; user-select: none;
+  }
+  .album-stage .bg {
+    position: absolute; inset: -40px; background-size: cover; background-position: center;
+    filter: blur(30px) brightness(.55); transition: background-image .4s;
+  }
+  .album-stage img.photo {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; opacity: 0; transition: opacity .5s ease;
+  }
+  .album-stage img.photo.active { opacity: 1; }
+  .album-btn {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #fff; font-size: 1.4rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .album-btn:hover { background: rgba(255,255,255,.28); }
+  .album-btn.prev { left: 12px; } .album-btn.next { right: 12px; }
+  .album-caption {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding: 40px 20px 16px; text-align: center;
+    background: linear-gradient(transparent, rgba(0,0,0,.65));
+    font-family: 'Fraunces', serif; font-style: italic; font-size: clamp(1rem, 2.4vh, 1.4rem);
+  }
+  .album-count {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    font-size: .75rem; padding: 4px 10px; border-radius: 999px;
+    background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.15);
+  }
+  .album-thumbs {
+    flex-shrink: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    scroll-behavior: smooth; padding: 2px;
+  }
+  .album-thumbs::-webkit-scrollbar { display: none; }
+  .album-thumbs img {
+    flex: 0 0 auto; width: clamp(40px, 6vh, 60px); height: clamp(40px, 6vh, 60px);
+    object-fit: cover; border-radius: 10px; cursor: pointer;
+    opacity: .4; outline: 2px solid transparent; outline-offset: -2px;
+    transition: opacity .2s, outline-color .2s;
+  }
+  .album-thumbs img.active { opacity: 1; outline-color: var(--aurora1); }
+  @media (max-height: 620px) { .album-thumbs { display: none; } }
+  @media (max-width: 480px) { .album-btn { width: 36px; height: 36px; font-size: 1.1rem; } }
+
+  /* ---------- Hinweis ---------- */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; z-index: 20;
+    transform: translateX(-50%) translateY(calc(100% + 40px));
+    opacity: 0;
+    padding: 12px 20px; border-radius: 999px;
+    background: rgba(30,38,66,.9); border: 1px solid var(--line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: .9rem; transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .25s;
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+<canvas id="snow"></canvas>
+
+<header>
+  <div>
+    <div class="eyebrow">Adventskalender 2026</div>
+    <h1>Für dich, mein Schatz</h1>
+  </div>
+  <div class="countdown" id="countdown"></div>
+</header>
+
+<div class="stage"><main class="calendar" id="calendar"></main></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <button class="close" id="closeBtn" aria-label="Schließen">&times;</button>
+    <div id="modalContent" style="display: contents"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   HIER TRÄGST DU DEINE INHALTE EIN
+   ---------------------------------------------------------------------
+   Jeder Tag hat:
+     title:  Überschrift
+     html:   Text (kurz halten, damit nichts gescrollt werden muss)
+     album:  (optional) Fotos  [ { src: "...", caption: "..." }, ... ]
+             → Fotos groß links, Text rechts (am Handy: Text oben)
+
+   Bausteine für html:
+     Bild:        <img src="bilder/tag2.jpg" alt="">
+     Video:       <video src="videos/tag5.mp4" controls></video>
+     YouTube:     <iframe height="280" src="https://www.youtube.com/embed/VIDEO_ID" allowfullscreen></iframe>
+     Spotify:     <iframe height="152" src="https://open.spotify.com/embed/track/TRACK_ID"></iframe>
+     Gutschein:   <div class="voucher"><strong>Gutschein</strong>für ein Frühstück ans Bett</div>
+     Unterschrift:<p class="signature">Dein Tobias</p>
+
+   Tage ohne Eintrag zeigen automatisch eine kleine "Kommt noch"-Nachricht.
+   ===================================================================== */
+const DAYS = {
+  1: {
+    title: "Erinnerst du dich?",
+    html: `
+      <p>Hallo meine Liebe, heute geht's los: 24 Türchen, jeden Tag
+         eine kleine Überraschung nur für dich.</p>
+      <p>Den Anfang macht unsere Reise nach Finnland vor einem Jahr –
+         Tiefschnee, Huskys, Nordlichter und dieses unfassbare Licht. ❄️</p>
+      <p>Danke, dass ich das mit dir erleben durfte.</p>
+      <p class="signature">Dein Tobias</p>
+    `,
+    album: [
+      { src: "bilder/tag1/finnland-01.jpg", caption: "Auf dem Weg in den Norden 🚆" },
+      { src: "bilder/tag1/finnland-02.jpg", caption: "Spaziergang durch den Winterwald" },
+      { src: "bilder/tag1/finnland-03.jpg", caption: "Zu Besuch beim Weihnachtsmann 🎅" },
+      { src: "bilder/tag1/finnland-04.jpg", caption: "Über die verschneite Brücke" },
+      { src: "bilder/tag1/finnland-05.jpg", caption: "Huskytour – Daumen hoch! 👍" },
+      { src: "bilder/tag1/finnland-06.jpg", caption: "Die schnellsten Begleiter der Welt 🐕" },
+      { src: "bilder/tag1/finnland-07.jpg", caption: "Mitten im Tiefschnee 🌲" },
+      { src: "bilder/tag1/finnland-08.jpg", caption: "Wir zwei ❤️" },
+      { src: "bilder/tag1/finnland-09.jpg", caption: "Nordlichter! ✨" },
+      { src: "bilder/tag1/finnland-10.jpg", caption: "Auf der Piste ⛷️" },
+      { src: "bilder/tag1/finnland-11.jpg", caption: "Goldenes Winterlicht" },
+      { src: "bilder/tag1/finnland-12.jpg", caption: "Dieser Sonnenuntergang 🌅" },
+      { src: "bilder/tag1/finnland-13.jpg", caption: "Einfach du 😊" },
+      { src: "bilder/tag1/finnland-14.jpg", caption: "Bereit für die Schneemobil-Tour" }
+    ]
+  },
+  // 2: { title: "...", html: `...` },
+};
+
+/* Monat & Jahr des Kalenders (Monat: 12 = Dezember) */
+const YEAR = 2026;
+const MONTH = 12;
+
+/* Große Türchen (2 x 2) und breite Türchen (2 x 1, nur auf breiten Bildschirmen) */
+const BIG_DOORS  = [6, 24];
+const WIDE_DOORS = [12, 18];
+
+/* Feste, "zufällige" Reihenfolge der Türchen */
+const ORDER = [7, 15, 1, 22, 10, 3, 18, 24, 12, 5, 20, 9, 14, 2, 17, 11, 6, 21, 13, 4, 19, 8, 23, 16];
+
+/* =====================================================================
+   Ab hier musst du nichts mehr ändern
+   ===================================================================== */
+
+// Testmodus: index.html?test  → alle Türchen klickbar
+const TEST_MODE = new URLSearchParams(location.search).has('test');
+
+function unlockedUntil() {
+  if (TEST_MODE) return 24;
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  if (y > YEAR || (y === YEAR && m > MONTH)) return 24;
+  if (y === YEAR && m === MONTH) return Math.min(d, 24);
+  return 0;
+}
+
+const STORAGE_KEY = 'advent-opened-' + YEAR;
+function getOpened() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+function saveOpened(l) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); } catch {} }
+
+const calendar = document.getElementById('calendar');
+const modalBg = document.getElementById('modalBg');
+const modal = document.getElementById('modal');
+const modalContent = document.getElementById('modalContent');
+const toast = document.getElementById('toast');
+const maxDay = unlockedUntil();
+let opened = getOpened();
+
+/* Countdown bis Heiligabend */
+(function () {
+  const now = new Date();
+  const xmas = new Date(now.getFullYear(), 11, 24);
+  const days = Math.ceil((xmas - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const el = document.getElementById('countdown');
+  if (days > 1) el.innerHTML = `Noch <b>${days} Tage</b> bis Heiligabend`;
+  else if (days === 1) el.innerHTML = `<b>Morgen</b> ist Heiligabend ✨`;
+  else if (days === 0) el.innerHTML = `<b>Frohe Weihnachten</b> ❤️`;
+  else el.innerHTML = `Frohe Weihnachten ❤️`;
+})();
+
+/* Türchen bauen */
+ORDER.forEach(day => {
+  const wrap = document.createElement('div');
+  wrap.className = 'door-wrap';
+  if (BIG_DOORS.includes(day)) wrap.classList.add('big');
+  if (WIDE_DOORS.includes(day)) wrap.classList.add('wide');
+  if (opened.includes(day) && day <= maxDay) wrap.classList.add('seen');
+
+  const entry = DAYS[day];
+  const cover = entry && entry.album && entry.album[0] ? entry.album[0].src : null;
+  wrap.innerHTML = `
+    <div class="door-back ${cover ? 'photo' : ''}" ${cover ? `style="background-image:url('${cover}')"` : ''}>
+      ${cover ? '' : (day === 24 ? '🎁' : day === 6 ? '🎅' : '❤️')}
+    </div>
+    <div class="door">${day}</div>`;
+
+  wrap.querySelector('.door').addEventListener('click', () => tryOpen(day, wrap));
+  calendar.appendChild(wrap);
+});
+
+/* Tür, die gerade offen steht (geht beim Schließen des Dialogs wieder zu) */
+let openWrap = null;
+function shutDoor() {
+  if (!openWrap) return;
+  openWrap.classList.remove('open');
+  if (!openWrap.classList.contains('seen')) openWrap.classList.add('seen', 'fresh');
+  openWrap = null;
+}
+
+function tryOpen(day, wrap) {
+  if (day > maxDay) {
+    const diff = day - maxDay;
+    showToast(maxDay === 0
+      ? 'Geduld – der Kalender startet am 1. Dezember 🎄'
+      : `Noch ${diff} ${diff === 1 ? 'Tag' : 'Tage'} warten … 😉`);
+    wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+    return;
+  }
+  shutDoor();
+  wrap.classList.add('open');
+  openWrap = wrap;
+  if (!opened.includes(day)) { opened.push(day); saveOpened(opened); }
+  setTimeout(() => { if (openWrap === wrap) showDay(day); }, 700);
+}
+
+function showDay(day) {
+  const entry = DAYS[day] || {
+    title: 'Psst …',
+    html: '<p>Dieses Türchen wird gerade noch liebevoll vorbereitet. Schau später nochmal rein! ❤️</p>'
+  };
+  const text = `
+    <div class="m-text">
+      <div class="day-label">${day}. Dezember</div>
+      <h2>${entry.title}</h2>
+      <div class="m-body">${entry.html}</div>
+    </div>`;
+  modal.classList.toggle('has-album', !!entry.album);
+  modalContent.innerHTML = entry.album ? `<div class="m-media"><div class="album"></div></div>${text}` : text;
+  if (entry.album) buildAlbum(modalContent.querySelector('.album'), entry.album);
+  modalBg.classList.add('show');
+}
+
+function closeModal() {
+  if (albumKeyHandler) { document.removeEventListener('keydown', albumKeyHandler); albumKeyHandler = null; }
+  modalBg.classList.remove('show');
+  modalContent.querySelectorAll('video, audio').forEach(m => m.pause());
+  modalContent.innerHTML = '';
+  shutDoor();
+}
+document.getElementById('closeBtn').addEventListener('click', closeModal);
+modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---------- Fotoalbum ---------- */
+let albumKeyHandler = null;
+function buildAlbum(el, photos) {
+  el.innerHTML = `
+    <div class="album-stage">
+      <div class="bg"></div>
+      ${photos.map((p, i) => `<img class="photo" src="${p.src}" alt="" ${i < 2 ? '' : 'loading="lazy"'}>`).join('')}
+      <div class="album-count"></div>
+      <button class="album-btn prev" aria-label="Vorheriges Foto">&#8249;</button>
+      <button class="album-btn next" aria-label="Nächstes Foto">&#8250;</button>
+      <div class="album-caption"></div>
+    </div>
+    <div class="album-thumbs">
+      ${photos.map(p => `<img src="${p.src}" alt="" loading="lazy">`).join('')}
+    </div>`;
+  const big = el.querySelectorAll('img.photo');
+  const thumbs = el.querySelectorAll('.album-thumbs img');
+  const bg = el.querySelector('.bg');
+  const caption = el.querySelector('.album-caption');
+  const count = el.querySelector('.album-count');
+  let cur = 0;
+
+  function show(i) {
+    cur = (i + photos.length) % photos.length;
+    big.forEach((img, k) => img.classList.toggle('active', k === cur));
+    thumbs.forEach((img, k) => img.classList.toggle('active', k === cur));
+    bg.style.backgroundImage = `url('${photos[cur].src}')`;
+    caption.textContent = photos[cur].caption || '';
+    caption.style.display = photos[cur].caption ? '' : 'none';
+    count.textContent = `${cur + 1} / ${photos.length}`;
+    big[(cur + 1) % photos.length].loading = 'eager';
+    const t = thumbs[cur], row = t.parentElement;
+    row.scrollLeft = t.offsetLeft - row.clientWidth / 2 + t.clientWidth / 2;
+  }
+  el.querySelector('.prev').onclick = () => show(cur - 1);
+  el.querySelector('.next').onclick = () => show(cur + 1);
+  thumbs.forEach((t, k) => t.onclick = () => show(k));
+
+  const stage = el.querySelector('.album-stage');
+  let startX = null;
+  stage.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+    startX = null;
+  });
+
+  albumKeyHandler = e => {
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  };
+  document.addEventListener('keydown', albumKeyHandler);
+  show(0);
+}
+
+/* ---------- Hinweis ---------- */
+let toastTimer;
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+}
+
+/* ---------- Schneefall ---------- */
+const canvas = document.getElementById('snow');
+const ctx = canvas.getContext('2d');
+let flakes = [];
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const count = Math.min(160, Math.floor(innerWidth / 8));
+  flakes = Array.from({ length: count }, () => ({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    r: Math.random() * 2.2 + .6, s: Math.random() * .7 + .25,
+    w: Math.random() * Math.PI * 2, o: Math.random() * .5 + .4
+  }));
+}
+function snow() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const f of flakes) {
+    f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .35;
+    if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; }
+    ctx.globalAlpha = f.o;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  }
+  requestAnimationFrame(snow);
+}
+addEventListener('resize', resize);
+resize(); snow();
+</script>
+</body>
+</html>
