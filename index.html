@@ -585,7 +585,7 @@
 <header>
   <div>
     <div class="eyebrow">Adventskalender 2026</div>
-    <h1>Schönen 1. Dezember, Maus!</h1>
+    <h1 id="greeting">Hallo Maus!</h1>
   </div>
   <div class="countdown" id="countdown"></div>
 </header>
@@ -742,6 +742,15 @@ const toast = document.getElementById('toast');
 const maxDay = unlockedUntil();
 let opened = loadList(STORAGE_KEY);
 let scratched = loadList(SCRATCH_KEY);
+
+/* Begrüßung mit dem heutigen Datum */
+function greeting(now) {
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  if (y < YEAR || (y === YEAR && m < MONTH)) return 'Bald geht\'s los, Maus!';
+  if (y === YEAR && m === MONTH && d < 24) return `Schönen ${d}. Dezember, Maus!`;
+  return 'Frohe Weihnachten, Maus!';
+}
+document.getElementById('greeting').textContent = greeting(new Date());
 
 /* Countdown bis Heiligabend */
 (function () {
