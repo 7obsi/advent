@@ -320,6 +320,246 @@
   .scratch-card.revealed .album-caption { opacity: 1; }
   .door-back.foil { background: linear-gradient(135deg, var(--aurora1), var(--aurora2) 55%, var(--aurora3)); }
 
+  /* ---------- Plattenspieler ---------- */
+  .door-back.vinyl::before {
+    content: ''; height: 78%; max-width: 92%; aspect-ratio: 1; border-radius: 50%;
+    background:
+      radial-gradient(circle closest-side, #070b18 0 4.5%, transparent 5%),
+      radial-gradient(circle closest-side, var(--aurora1) 0 10%, var(--aurora2) 22%, var(--aurora3) 33%, transparent 34%),
+      conic-gradient(from 30deg, transparent 0 15%, rgba(255,255,255,.14) 20%, transparent 25% 65%, rgba(255,255,255,.14) 70%, transparent 75%),
+      repeating-radial-gradient(circle closest-side, #17181f 0 1.5%, #0b0c10 1.5% 3%);
+    box-shadow: 0 6px 18px rgba(0,0,0,.5);
+  }
+
+  /* Schallplatte (auf dem Teller, im Regal und beim Ziehen) */
+  .vinyl-look {
+    border-radius: 50%;
+    background:
+      radial-gradient(circle closest-side, transparent 0 35.5%, #050507 36% 38.5%, transparent 39%),
+      radial-gradient(circle closest-side, transparent 0 55%, rgba(0,0,0,.65) 55.4% 56.2%, transparent 56.6% 68%, rgba(0,0,0,.65) 68.4% 69.2%, transparent 69.6% 81%, rgba(0,0,0,.65) 81.4% 82.2%, transparent 82.6% 96%, #050507 96.5%),
+      repeating-radial-gradient(circle closest-side, #131419 0 .6%, #0a0b0f .6% 1.2%);
+    box-shadow: 0 2px 10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .rec-disc::after, .ghost-disc::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,.14) 24deg, transparent 52deg 180deg, rgba(255,255,255,.14) 204deg, transparent 232deg);
+    -webkit-mask: radial-gradient(circle closest-side, transparent 35%, #000 36%);
+            mask: radial-gradient(circle closest-side, transparent 35%, #000 36%);
+  }
+  .record-label {
+    position: absolute; inset: 32.8%; border-radius: 50%; overflow: hidden;
+    background: linear-gradient(135deg, var(--aurora1), var(--aurora2) 55%, var(--aurora3));
+    box-shadow: 0 0 0 1.5px rgba(0,0,0,.55);
+  }
+  .record-label img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .record-label::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 9%; aspect-ratio: 1;
+    transform: translate(-50%, -50%); border-radius: 50%; background: #0b0c10;
+  }
+  .ghost-disc { position: fixed; z-index: 30; pointer-events: none; will-change: transform; filter: drop-shadow(0 16px 22px rgba(0,0,0,.55)); }
+
+  /* Aufteilung: Handy = Plattenspieler oben, Platten darunter; breit = Platten rechts */
+  .music { container: music / size; height: 100%; }
+  .music-grid {
+    height: 100%; display: grid; gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .stage-col { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  @container music (min-aspect-ratio: 1/1) {
+    .music .music-grid { grid-template-columns: minmax(0, 1fr) clamp(220px, 30cqw, 310px); grid-template-rows: minmax(0, 1fr); gap: 22px; }
+    .music .crate { justify-content: center; }
+    .music .records { flex-direction: column; overflow: hidden auto; gap: clamp(6px, 1.4cqh, 14px); padding: 6px 4px; }
+    .music .rec { --s: clamp(52px, 9.5cqh, 86px); flex-direction: row; align-items: center; gap: 14px; width: 100%; touch-action: pan-y; }
+    .music .rec-text { flex: 1; }
+    .music .rec-title { font-size: .9rem; }
+    .music .rec-artist { font-size: .78rem; }
+  }
+
+  .deck {
+    --status-h: 5.6rem;           /* Platz für die Zeile unter dem Plattenspieler */
+    flex: 1; container-type: size; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  }
+  .plinth {
+    position: relative; flex-shrink: 0; container-type: inline-size;
+    width: min(100cqw, (100cqh - var(--status-h) - 12px) * 1.25); aspect-ratio: 5 / 4;
+    border-radius: clamp(12px, 3cqmin, 22px);
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(106,168,255,.14), transparent 60%),
+      linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.03)),
+      #0c1122;
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+    transition: box-shadow 1s;
+  }
+  .music.playing .plinth { box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 90px rgba(94,242,192,.14), inset 0 1px 0 rgba(255,255,255,.14); }
+
+  /* Teller (100 x 80 Einheiten: Mitte 40/40, Radius 34) */
+  .platter {
+    position: absolute; left: 6%; top: 7.5%; width: 68%; aspect-ratio: 1; border-radius: 50%;
+    background: #05060a;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .spin {
+    position: absolute; inset: 0; border-radius: 50%; will-change: transform;
+    background:
+      radial-gradient(circle closest-side, transparent 0 20%, rgba(255,255,255,.03) 20.5% 21.5%, transparent 22%),
+      radial-gradient(circle closest-side, #0a0b10 0 93%, transparent 93.5%),
+      repeating-conic-gradient(rgba(214,220,234,.55) 0 1.6deg, rgba(40,45,58,.9) 1.6deg 6deg);
+  }
+  .record { position: absolute; inset: 2.9%; }
+  .record .record-label img { opacity: 0; transition: opacity .3s; }
+  .record .record-label img.loaded { opacity: 1; }
+  .sheen {
+    position: absolute; inset: 2.9%; border-radius: 50%; pointer-events: none;
+    background:
+      conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,.11) 24deg, transparent 52deg 180deg, rgba(255,255,255,.11) 204deg, transparent 232deg),
+      conic-gradient(from 110deg, transparent 0deg, rgba(106,168,255,.08) 22deg, transparent 46deg 180deg, rgba(195,139,255,.08) 202deg, transparent 226deg);
+    -webkit-mask: radial-gradient(circle closest-side, transparent 35%, #000 36% 97%, transparent 98%);
+            mask: radial-gradient(circle closest-side, transparent 35%, #000 36% 97%, transparent 98%);
+  }
+  .music:not(.has-record) .record, .music:not(.has-record) .sheen { opacity: 0; transition: opacity .25s; }
+  .spindle {
+    position: absolute; left: 50%; top: 50%; width: 2.6%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #9aa0ae 60%, #555b68);
+    box-shadow: 0 1px 2px rgba(0,0,0,.6);
+  }
+  .drop-ring {
+    position: absolute; inset: -2.5%; border-radius: 50%; pointer-events: none;
+    border: 2px dashed transparent;
+    transition: border-color .25s, box-shadow .25s, transform .25s;
+  }
+  .music[data-step="record"] .drop-ring { border-color: rgba(94,242,192,.28); }
+  .music.dragging .drop-ring { border-color: rgba(94,242,192,.55); }
+  .deck.drop-ready .drop-ring {
+    border-color: var(--aurora1); transform: scale(1.015);
+    box-shadow: 0 0 34px rgba(94,242,192,.35), inset 0 0 34px rgba(94,242,192,.2);
+  }
+
+  /* Tonarm */
+  .tonearm {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+    filter: drop-shadow(0 4px 5px rgba(0,0,0,.5));
+  }
+  .tonearm .arm {
+    transform-box: view-box; transform-origin: 86px 16px;
+    transition: transform .9s cubic-bezier(.3,.1,.2,1);
+  }
+  .tonearm .arm.held { transition: none; }
+  .arm-hit {
+    fill: none; stroke: transparent; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;
+    pointer-events: stroke; cursor: grab; outline: none;
+  }
+  .arm.held .arm-hit { cursor: grabbing; }
+  .arm-hit:focus-visible { stroke: rgba(94,242,192,.25); }
+  .arm-glow { fill: var(--aurora1); opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+  .music[data-step="arm"] .arm-glow { animation: glow 1.6s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: .6; transform: scale(1.3); } }
+
+  /* Start/Stop-Knopf */
+  .deck-btn {
+    position: absolute; left: 3.5%; bottom: 4.5%; width: 11%; aspect-ratio: 1; padding: 0;
+    display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+    color: var(--text);
+    background: radial-gradient(circle at 35% 30%, #3a4363, #1a2036 70%);
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow: 0 4px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+    transition: transform .12s, color .3s, box-shadow .3s;
+  }
+  .deck-btn:active { transform: scale(.93); }
+  .deck-btn svg { width: 40%; height: 40%; fill: currentColor; }
+  .deck-btn .i-stop, .music.motor .deck-btn .i-play { display: none; }
+  .music.motor .deck-btn .i-stop { display: block; }
+  .music.motor .deck-btn { color: var(--aurora1); box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 16px rgba(94,242,192,.45), inset 0 1px 0 rgba(255,255,255,.18); }
+  .music[data-step="start"] .deck-btn { animation: btn-pulse 1.6s ease-out infinite; }
+  @keyframes btn-pulse {
+    0%   { box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 0 0 rgba(94,242,192,.6), inset 0 1px 0 rgba(255,255,255,.18); }
+    100% { box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 0 12px rgba(94,242,192,0), inset 0 1px 0 rgba(255,255,255,.18); }
+  }
+  .deck-label {
+    position: absolute; left: 16%; bottom: 8.4%; pointer-events: none;
+    font: 600 max(7px, 1.4cqw)/1 'Inter', system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  @container (max-width: 460px) { .deck-label { display: none; } }
+
+  /* Zeile unter dem Plattenspieler: nächster Schritt bzw. was gerade läuft */
+  .status {
+    flex-shrink: 0; height: var(--status-h); width: 100%; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+  }
+  .status [hidden] { display: none !important; }
+  .st-now { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-title { font-family: 'Fraunces', serif; font-style: italic; font-size: clamp(1.05rem, 2.4vh, 1.3rem); }
+  .st-artist { margin-left: .5em; font-size: .85rem; color: var(--muted); }
+  .st-note {
+    font-family: 'Fraunces', serif; font-style: italic; font-size: .9rem; color: var(--warm);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .st-note:empty, .st-hint:empty { display: none; }
+  .st-row { max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .st-hint { font-size: .82rem; color: var(--aurora1); margin-top: 2px; }
+  .st-hint::before {
+    content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: middle;
+    border-radius: 50%; background: var(--aurora1); animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: .25; } }
+  .am-link {
+    flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: .74rem;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04);
+    color: var(--text); text-decoration: none; white-space: nowrap; transition: background .2s;
+  }
+  .am-link:hover { background: var(--glass-strong); }
+
+  /* Plattenregal */
+  .crate { min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .crate-head { padding: 0 6px; font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .records {
+    list-style: none; display: flex; gap: 14px; padding: 4px 6px 6px;
+    overflow: auto hidden; scrollbar-width: none;
+  }
+  .records::-webkit-scrollbar { display: none; }
+  .records li { flex-shrink: 0; }
+  .rec {
+    --s: 70px;
+    display: flex; flex-direction: column; gap: 7px; width: calc(var(--s) * 1.36);
+    padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left;
+    cursor: grab; touch-action: pan-x;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .rec:disabled { opacity: .35; cursor: default; }
+  .music.loading .rec { opacity: .6; pointer-events: none; }
+  .music.dragging, .music.dragging .rec { cursor: grabbing; }
+  .rec-art { position: relative; display: block; flex-shrink: 0; width: calc(var(--s) * 1.36); height: var(--s); }
+  .rec-sleeve {
+    position: absolute; left: 0; top: 0; z-index: 1; width: var(--s); height: var(--s);
+    border-radius: 4px; overflow: hidden;
+    background: linear-gradient(135deg, rgba(94,242,192,.3), rgba(195,139,255,.3));
+    box-shadow: 3px 0 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08);
+    transition: filter .3s;
+  }
+  .rec-sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rec img { -webkit-user-drag: none; }
+  .rec img:not([src]) { visibility: hidden; }
+  .rec-disc {
+    position: absolute; left: calc(var(--s) * .44); top: calc(var(--s) * .04);
+    width: calc(var(--s) * .92); height: calc(var(--s) * .92);
+    transition: transform .35s cubic-bezier(.3,.7,.2,1), opacity .3s;
+  }
+  .rec:hover .rec-disc, .rec:focus-visible .rec-disc { transform: translateX(10%) rotate(30deg); }
+  .rec.on-deck .rec-disc, .rec.lifted .rec-disc { transform: translateX(-45%); opacity: 0; }
+  .rec.on-deck { cursor: default; }
+  .rec.on-deck .rec-sleeve { filter: brightness(.55); }
+  .rec-text { display: block; min-width: 0; }
+  .rec-title {
+    font-size: .8rem; font-weight: 500; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .rec-artist { display: block; font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec.on-deck .rec-title { color: var(--aurora1); }
+  .rec.on-deck .rec-title::before { content: '♫ '; }
+
   .confetti { position: fixed; z-index: 15; pointer-events: none; width: 8px; height: 12px; border-radius: 2px; }
   .confetti.heart { width: auto; height: auto; background: none; font-size: 16px; line-height: 1; }
 
@@ -373,6 +613,12 @@
      scratch:(optional) Rubbellos  { src: "...", caption: "..." }
              → ein Foto unter einer Glitzerfolie zum Freirubbeln;
                caption erscheint erst, wenn das Bild aufgedeckt ist
+     music:  (optional) Plattenspieler  [ { link: "...", title: "...", artist: "...", note: "..." }, ... ]
+             → link:  in Apple Music beim Lied „Teilen → Link kopieren"
+               title/artist: werden angezeigt (sonst die Angaben von Apple)
+               note:  (optional) ein Satz zum Lied
+               Im Browser laufen Apples 30-Sekunden-Vorschauen, das ganze
+               Lied gibt's mit einem Tipp auf „In Apple Music ↗"
 
    Bausteine für html:
      Bild:        <img src="bilder/tag2.jpg" alt="">
@@ -440,6 +686,20 @@ const DAYS = {
       { src: "bilder/tag3/langenlois-10.jpg", caption: "Ein Achterl zu viel … 😴" }
     ]
   },
+  4: {
+    title: "Leg eine Platte auf\u00A0…",
+    html: `
+      <p>Hier ein paar Weihnachtslieder zum Durchhören 🎄🎶</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    music: [
+      { link: "https://music.apple.com/at/album/last-christmas-single-version/202117886?i=202117984", title: "Last Christmas", artist: "Wham!" },
+      { link: "https://music.apple.com/at/album/all-i-want-for-christmas-is-you/1480780245?i=1480780254", title: "All I Want for Christmas Is You", artist: "Mariah Carey" },
+      { link: "https://music.apple.com/at/album/its-beginning-to-look-a-lot-like-christmas/669854820?i=669854831", title: "It's Beginning to Look a Lot Like Christmas", artist: "Michael Bublé" },
+      { link: "https://music.apple.com/at/album/driving-home-for-christmas/64807098?i=64807078", title: "Driving Home for Christmas", artist: "Chris Rea" },
+      { link: "https://music.apple.com/at/album/let-it-snow-let-it-snow-let-it-snow/1440830105?i=1440830243", title: "Let It Snow! Let It Snow! Let It Snow!", artist: "Dean Martin" }
+    ]
+  },
 };
 
 /* Monat & Jahr des Kalenders (Monat: 12 = Dezember) */
@@ -504,9 +764,10 @@ function paintDoorBack(wrap, day) {
     : entry.scratch && scratched.includes(day) ? entry.scratch.src
     : null;
   const foil = !cover && entry && entry.scratch;
-  back.className = 'door-back' + (cover ? ' photo' : foil ? ' foil' : '');
+  const vinyl = !cover && !foil && entry && entry.music;
+  back.className = 'door-back' + (cover ? ' photo' : foil ? ' foil' : vinyl ? ' vinyl' : '');
   back.style.backgroundImage = cover ? `url('${cover}')` : '';
-  back.textContent = cover ? '' : foil ? '✨' : day === 24 ? '🎁' : day === 6 ? '🎅' : '❤️';
+  back.textContent = cover || vinyl ? '' : foil ? '✨' : day === 24 ? '🎁' : day === 6 ? '🎅' : '❤️';
 }
 
 /* Türchen bauen */
@@ -562,11 +823,12 @@ function showDay(day) {
       <h2>${entry.title}</h2>
       <div class="m-body">${entry.html}</div>
     </div>`;
-  const media = entry.album ? 'album' : entry.scratch ? 'scratch' : null;
+  const media = entry.album ? 'album' : entry.scratch ? 'scratch' : entry.music ? 'music' : null;
   modal.classList.toggle('has-media', !!media);
   modalContent.innerHTML = media ? `<div class="m-media"><div class="${media}"></div></div>${text}` : text;
   if (media === 'album') buildAlbum(modalContent.querySelector('.album'), entry.album);
   if (media === 'scratch') buildScratch(modalContent.querySelector('.scratch'), day, entry.scratch);
+  if (media === 'music') buildMusic(modalContent.querySelector('.music'), entry.music);
   modalBg.classList.add('show');
 }
 
@@ -765,6 +1027,459 @@ function buildScratch(el, day, card) {
   ro.observe(el);
   img.addEventListener('load', fit);
   mediaCleanup = () => ro.disconnect();
+}
+
+/* ---------- Plattenspieler ---------- */
+const MUSIC_COUNTRY = 'at';     // Apple-Music-Store, aus dem Vorschau & Cover kommen
+const songLookups = {};
+
+/* Lied-ID aus einem Apple-Music-Link: …/album/name/123?i=456 oder …/song/name/456 */
+function songId(s) {
+  if (s.id) return String(s.id);
+  try {
+    const u = new URL(s.link);
+    return u.searchParams.get('i') || (u.pathname.match(/\/(\d+)\/?$/) || [])[1] || '';
+  } catch { return ''; }
+}
+
+/* Apples Lookup-Schnittstelle schickt keinen CORS-Header → per JSONP (Script-Tag) laden */
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cb = '__songs_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const finish = () => { window[cb] = () => {}; s.remove(); clearTimeout(timer); };
+    const timer = setTimeout(() => { finish(); reject(new Error('timeout')); }, 10000);
+    window[cb] = data => { finish(); resolve(data); };
+    s.onerror = () => { finish(); reject(new Error('load')); };
+    s.src = `${url}&callback=${cb}`;
+    document.head.appendChild(s);
+  });
+}
+
+/* Vorschau-URL & Cover bei Apple nachschlagen (einmal pro Seitenaufruf) */
+function lookupSongs(ids) {
+  const key = ids.join(',');
+  if (!songLookups[key]) {
+    songLookups[key] = jsonp(`https://itunes.apple.com/lookup?id=${key}&country=${MUSIC_COUNTRY}`)
+      .then(d => Object.fromEntries((d.results || []).filter(r => r.kind === 'song').map(r => [String(r.trackId), r])))
+      .catch(err => { delete songLookups[key]; throw err; });
+  }
+  return songLookups[key];
+}
+
+/* Ablauf wie beim echten Plattenspieler:
+   Platte auf den Teller ziehen (oder antippen) → Nadel auflegen (ziehen oder antippen) → Start.
+   Musik läuft nur, wenn alle drei Dinge stimmen. */
+function buildMusic(el, songs) {
+  const ARM_REST = 0, ARM_START = 22, ARM_END = 34, ARM_MAX = 40;   // Tonarm (Grad): Ablage, Rand, Ende der Vorschau, Anschlag
+  const RPM = 200;                                                // 33⅓ U/min = 200 Grad pro Sekunde
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HINTS = {
+    record:  'Zieh eine Platte auf den Plattenspieler',
+    arm:     'Jetzt die Nadel auf die Platte setzen',
+    start:   'Und jetzt auf Start drücken',
+    offline: 'Die Lieder konnten nicht geladen werden – bist du online?'
+  };
+  const tracks = songs.map(s => ({
+    id: songId(s), title: s.title || '', artist: s.artist || '', note: s.note || '',
+    url: s.link || '', art: '', thumb: '', preview: ''
+  }));
+
+  el.innerHTML = `
+    <div class="music-grid">
+      <div class="stage-col">
+        <div class="deck">
+          <div class="plinth">
+            <div class="platter">
+              <div class="spin"><div class="record vinyl-look"><div class="record-label"><img alt=""></div></div></div>
+              <div class="sheen"></div>
+              <div class="spindle"></div>
+              <div class="drop-ring"></div>
+            </div>
+            <svg class="tonearm" viewBox="0 0 100 80">
+              <defs>
+                <linearGradient id="armMetal" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#8b91a1"/><stop offset=".5" stop-color="#f3f5fa"/><stop offset="1" stop-color="#979dac"/>
+                </linearGradient>
+              </defs>
+              <circle cx="86" cy="16" r="7.5" fill="#141a2d" stroke="rgba(255,255,255,.16)" stroke-width=".4"/>
+              <rect x="84" y="49" width="4" height="6" rx="1.2" fill="#1a2036" stroke="rgba(255,255,255,.2)" stroke-width=".35"/>
+              <g class="arm">
+                <circle class="arm-glow" cx="81.8" cy="63" r="4.4"/>
+                <rect x="83.2" y="2.6" width="5.6" height="7" rx="1.4" fill="url(#armMetal)"/>
+                <path d="M86 9.6 V53.5 L82.6 60" fill="none" stroke="#cfd4de" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M85.7 10 V53.3" fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".35" stroke-linecap="round"/>
+                <g transform="rotate(28 82.2 62)">
+                  <rect x="80.2" y="59" width="4" height="6.2" rx=".8" fill="#e8ebf2"/>
+                  <rect x="81.6" y="64.6" width="1.2" height="1.4" rx=".3" fill="#ffb38a"/>
+                </g>
+                <circle cx="86" cy="16" r="3.2" fill="url(#armMetal)"/>
+                <path class="arm-hit" d="M86 6 V53.5 L81.6 63" tabindex="0" role="button" aria-label="Tonarm: Nadel auflegen oder abheben"/>
+              </g>
+            </svg>
+            <button class="deck-btn" aria-label="Start / Stop" aria-pressed="false">
+              <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg>
+              <svg class="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+            <span class="deck-label">Start</span>
+          </div>
+          <div class="status">
+            <div class="st-row">
+              <span class="st-now"><span class="st-title"></span><span class="st-artist"></span></span>
+              <a class="am-link" target="_blank" rel="noopener" title="Ganzes Lied in Apple Music anhören">In Apple Music ↗</a>
+            </div>
+            <div class="st-note"></div>
+            <div class="st-hint"></div>
+          </div>
+        </div>
+      </div>
+      <div class="crate">
+        <div class="crate-head">Deine Platten</div>
+        <ul class="records">
+          ${tracks.map(() => `
+            <li><button class="rec">
+              <span class="rec-art">
+                <span class="rec-disc vinyl-look"><span class="record-label"><img alt="" draggable="false"></span></span>
+                <span class="rec-sleeve"><img alt="" draggable="false"></span>
+              </span>
+              <span class="rec-text"><span class="rec-title"></span><span class="rec-artist"></span></span>
+            </button></li>`).join('')}
+        </ul>
+      </div>
+    </div>`;
+
+  const $ = s => el.querySelector(s);
+  const recs = [...el.querySelectorAll('.rec')];
+  const deck = $('.deck'), plinth = $('.plinth'), platter = $('.platter'), spin = $('.spin');
+  const labelImg = $('.record .record-label img');
+  const svg = $('.tonearm'), arm = $('.arm'), armHit = $('.arm-hit'), deckBtn = $('.deck-btn');
+  const stNow = $('.st-now'), stTitle = $('.st-title'), stArtist = $('.st-artist'), stNote = $('.st-note');
+  const stHint = $('.st-hint'), amLink = $('.am-link');
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = false;   // Auslaufen klingt tiefer
+
+  let onDeck = -1, armOn = false, motor = false, armAngle = ARM_REST, draggingArm = false;
+  let loaded = -1, seekFrac = null, stopping = false, ready = false, offline = false, alive = true;
+  let angle = 0, speed = 0, raf = 0, lastFrame = 0, rampTimer = 0, suppressClick = false;
+
+  labelImg.addEventListener('load', () => labelImg.classList.add('loaded'));
+
+  function paintRecords() {
+    recs.forEach((rec, i) => {
+      const t = tracks[i];
+      rec.querySelector('.rec-title').textContent = t.title || `Lied ${i + 1}`;
+      rec.querySelector('.rec-artist').textContent = t.artist;
+      if (t.thumb) rec.querySelectorAll('img').forEach(img => img.src = t.thumb);
+      rec.disabled = ready && !t.preview;
+    });
+  }
+
+  /* ----- Anzeige ----- */
+  function armTransform() {
+    arm.style.transform = `rotate(${armOn || draggingArm ? armAngle : ARM_REST}deg)`;
+  }
+  function render() {
+    const step = offline ? 'offline' : onDeck < 0 ? 'record' : !armOn ? 'arm' : !motor ? 'start' : '';
+    el.dataset.step = draggingArm ? '' : step;
+    el.classList.toggle('playing', !audio.paused && !stopping);
+    el.classList.toggle('motor', motor);
+    el.classList.toggle('has-record', onDeck >= 0);
+    stHint.textContent = HINTS[step] || '';
+    const t = onDeck >= 0 ? tracks[onDeck] : null;
+    stNow.hidden = !t;
+    stTitle.textContent = t ? t.title : '';
+    stArtist.textContent = t ? t.artist : '';
+    stNote.textContent = t ? t.note : '';
+    amLink.hidden = !(t && t.url);
+    if (t && t.url) amLink.href = t.url;
+    deckBtn.setAttribute('aria-pressed', motor);
+    recs.forEach((r, k) => r.classList.toggle('on-deck', k === onDeck));
+    armTransform();
+  }
+
+  /* ----- Plattenteller: läuft langsam an und trudelt aus ----- */
+  function kick() {
+    if (raf || !alive || still) return;
+    lastFrame = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    const dt = Math.min(.1, (now - lastFrame) / 1000);
+    lastFrame = now;
+    const target = motor ? RPM : 0;
+    speed += (target - speed) * (1 - Math.exp(-(target > speed ? 2.6 : 1.4) * dt));
+    angle = (angle + speed * dt) % 360;
+    spin.style.transform = `rotate(${angle}deg)`;
+    if (!target && speed < 1) { speed = 0; raf = 0; return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ----- Ton ----- */
+  function setRate(r) { try { audio.playbackRate = r; } catch {} }
+  function ramp(to, ms, done) {
+    clearInterval(rampTimer);
+    const from = audio.playbackRate, t0 = performance.now();
+    if (still) { setRate(to); if (done) done(); return; }
+    rampTimer = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      setRate(from + (to - from) * k);
+      if (k >= 1) { clearInterval(rampTimer); if (done) done(); }
+    }, 30);
+  }
+  function applySeek() {
+    if (seekFrac === null || loaded !== onDeck || !(audio.duration > 0)) return;
+    audio.currentTime = seekFrac * audio.duration;
+    seekFrac = null;
+  }
+  /* Musik an, wenn Platte + Nadel + Motor stimmen – sonst aus */
+  function sync() {
+    const t = onDeck >= 0 ? tracks[onDeck] : null;
+    if (t && t.preview && armOn && motor) {
+      if (loaded !== onDeck) { audio.src = t.preview; loaded = onDeck; }
+      applySeek();
+      if (audio.paused || stopping) {
+        stopping = false;
+        if (audio.paused) setRate(.8);
+        const p = audio.play();
+        if (p) p.catch(err => {
+          if (!alive || err.name !== 'NotAllowedError') return;
+          motor = false; render();
+          showToast('Tipp nochmal auf Start ▶');
+        });
+        ramp(1, 450);
+      }
+    } else if (t && armOn && !audio.paused) {
+      if (!stopping) {          // Motor aus, Nadel noch drauf: Ton zieht runter
+        stopping = true;
+        ramp(.45, 700, () => { stopping = false; audio.pause(); setRate(1); });
+      }
+    } else if (!audio.paused || stopping) {
+      stopping = false; clearInterval(rampTimer); audio.pause(); setRate(1);
+    }
+    render();
+  }
+
+  audio.addEventListener('loadedmetadata', applySeek);
+  audio.addEventListener('play', render);
+  audio.addEventListener('pause', render);
+  audio.addEventListener('timeupdate', () => {
+    if (loaded !== onDeck || draggingArm || !armOn || !(audio.duration > 0)) return;
+    armAngle = ARM_START + (ARM_END - ARM_START) * Math.min(1, audio.currentTime / audio.duration);
+    armTransform();
+  });
+  /* Ende der Vorschau: Tonarm fährt zurück, Teller hält an */
+  audio.addEventListener('ended', () => { armOn = false; motor = false; sync(); });
+
+  /* ----- Platten auflegen ----- */
+  function makeGhost(i) {
+    const disc = recs[i].querySelector('.rec-disc');
+    const r = disc.getBoundingClientRect(), w = disc.offsetWidth;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const g = document.createElement('div');
+    g.className = 'ghost-disc vinyl-look';
+    g.innerHTML = `<div class="record-label"><img alt="" src="${tracks[i].thumb}"></div>`;
+    Object.assign(g.style, { left: cx - w / 2 + 'px', top: cy - w / 2 + 'px', width: w + 'px', height: w + 'px' });
+    document.body.appendChild(g);
+    recs[i].classList.add('lifted');
+    return { el: g, w, cx, cy, dx: 0, dy: 0, s: 1 };
+  }
+  const ghostTransform = (dx, dy, s, rot) => `translate(${dx}px, ${dy}px) scale(${s}) rotate(${rot}deg)`;
+
+  function overDeck(ev) {
+    const r = plinth.getBoundingClientRect();
+    return ev.clientX > r.left - 12 && ev.clientX < r.right + 12 && ev.clientY > r.top - 12 && ev.clientY < r.bottom + 12;
+  }
+
+  function placeRecord(i, g) {
+    if (onDeck >= 0) { armOn = false; onDeck = -1; sync(); }      // alte Platte zurück in ihre Hülle
+    const t = tracks[i];
+    labelImg.classList.remove('loaded');
+    labelImg.src = t.art || t.thumb;
+    const p = platter.getBoundingClientRect();
+    const size = p.width * .942, dur = still ? 1 : 520;
+    // Etikett so drehen, wie der Teller bei der Landung steht
+    const landAngle = angle + speed * dur / 1000;
+    const rot = ((landAngle % 360) + 540) % 360 - 180;
+    g.el.animate([
+      { transform: ghostTransform(g.dx, g.dy, g.s, 0) },
+      { transform: ghostTransform(p.left + p.width / 2 - g.cx, p.top + p.height / 2 - g.cy, size / g.w, rot) }
+    ], { duration: dur, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
+      g.el.remove();
+      recs[i].classList.remove('lifted');
+      if (!alive) return;
+      if (onDeck >= 0) armOn = false;
+      onDeck = i;
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: t.title, artist: t.artist, album: 'Anjas Adventskalender',
+            artwork: t.art ? [{ src: t.art, sizes: '600x600', type: 'image/jpeg' }] : []
+          });
+        } catch {}
+      }
+      sync();
+    };
+  }
+  function flyBack(i, g) {
+    g.el.animate([
+      { transform: ghostTransform(g.dx, g.dy, g.s, 0) },
+      { transform: ghostTransform(0, 0, 1, 0) }
+    ], { duration: still ? 1 : 350, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
+      g.el.remove();
+      recs[i].classList.remove('lifted');
+    };
+  }
+
+  recs.forEach((rec, i) => {
+    rec.addEventListener('pointerdown', e => {
+      if (e.button > 0 || !ready || rec.disabled || i === onDeck || rec.classList.contains('lifted')) return;
+      if (e.pointerType === 'mouse') e.preventDefault();
+      try { rec.setPointerCapture(e.pointerId); } catch {}
+      const x0 = e.clientX, y0 = e.clientY;
+      let g = null;
+      const move = ev => {
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if (!g) {
+          if (Math.hypot(dx, dy) < 8) return;
+          g = makeGhost(i);
+          el.classList.add('dragging');
+        }
+        g.dx = dx; g.dy = dy; g.s = 1.1;
+        g.el.style.transform = ghostTransform(dx, dy, 1.1, 0);
+        deck.classList.toggle('drop-ready', overDeck(ev));
+      };
+      const end = ev => {
+        rec.removeEventListener('pointermove', move);
+        rec.removeEventListener('pointerup', end);
+        rec.removeEventListener('pointercancel', end);
+        if (!g) return;
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 0);
+        el.classList.remove('dragging');
+        deck.classList.remove('drop-ready');
+        if (ev.type === 'pointerup' && overDeck(ev)) placeRecord(i, g);
+        else flyBack(i, g);
+      };
+      rec.addEventListener('pointermove', move);
+      rec.addEventListener('pointerup', end);
+      rec.addEventListener('pointercancel', end);
+    });
+    /* Antippen legt die Platte auch auf */
+    rec.addEventListener('click', () => {
+      if (suppressClick || !ready || rec.disabled || i === onDeck || rec.classList.contains('lifted')) return;
+      placeRecord(i, makeGhost(i));
+    });
+  });
+
+  /* ----- Tonarm: ziehen oder antippen ----- */
+  function pointerAngle(ev) {
+    const r = svg.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width * 100, y = (ev.clientY - r.top) / r.height * 80;
+    return Math.atan2(86 - x, y - 16) * 180 / Math.PI;
+  }
+  function needleTap() {
+    if (armOn) armOn = false;
+    else if (onDeck >= 0) { armOn = true; armAngle = ARM_START; seekFrac = 0; }
+    else showToast('Leg zuerst eine Platte auf 🎶');
+    sync();
+  }
+  armHit.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    e.preventDefault();
+    try { armHit.setPointerCapture(e.pointerId); } catch {}
+    const x0 = e.clientX, y0 = e.clientY;
+    const offset = pointerAngle(e) - (armOn ? armAngle : ARM_REST);
+    let moved = false;
+    const move = ev => {
+      if (!moved) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+        moved = true; draggingArm = true; arm.classList.add('held');
+        if (!armOn) armAngle = ARM_REST;
+        armOn = false; sync();                       // Nadel hoch = Ton weg
+      }
+      armAngle = Math.max(ARM_REST, Math.min(ARM_MAX, pointerAngle(ev) - offset));
+      armTransform();
+    };
+    const end = () => {
+      armHit.removeEventListener('pointermove', move);
+      armHit.removeEventListener('pointerup', end);
+      armHit.removeEventListener('pointercancel', end);
+      arm.classList.remove('held');
+      if (!moved) return needleTap();
+      draggingArm = false;
+      if (onDeck >= 0 && armAngle >= ARM_START - 5) {
+        // wo die Nadel landet, dort fängt das Lied an
+        armAngle = Math.max(ARM_START, Math.min(ARM_END - .3, armAngle));
+        armOn = true;
+        seekFrac = (armAngle - ARM_START) / (ARM_END - ARM_START);
+      } else {
+        if (onDeck < 0 && armAngle >= ARM_START - 5) showToast('Leg zuerst eine Platte auf 🎶');
+        armOn = false;
+      }
+      sync();
+    };
+    armHit.addEventListener('pointermove', move);
+    armHit.addEventListener('pointerup', end);
+    armHit.addEventListener('pointercancel', end);
+  });
+  armHit.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); needleTap(); }
+  });
+
+  /* ----- Start / Stop ----- */
+  function setMotor(on) { motor = on; if (on) kick(); sync(); }
+  deckBtn.addEventListener('click', () => setMotor(!motor));
+
+  const onKey = e => {
+    if (e.key === ' ' && !e.target.closest('button, a, [role="button"]')) { e.preventDefault(); setMotor(!motor); }
+  };
+  document.addEventListener('keydown', onKey);
+
+  const SESSION_ACTIONS = { play: () => setMotor(true), pause: () => setMotor(false) };
+  if ('mediaSession' in navigator) {
+    for (const [a, fn] of Object.entries(SESSION_ACTIONS)) { try { navigator.mediaSession.setActionHandler(a, fn); } catch {} }
+  }
+
+  mediaCleanup = () => {
+    alive = false;
+    cancelAnimationFrame(raf); raf = 0;
+    clearInterval(rampTimer);
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    document.removeEventListener('keydown', onKey);
+    document.querySelectorAll('.ghost-disc').forEach(g => g.remove());
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = null;
+      for (const a of Object.keys(SESSION_ACTIONS)) { try { navigator.mediaSession.setActionHandler(a, null); } catch {} }
+    }
+  };
+
+  el.classList.add('loading');
+  paintRecords(); render();
+
+  lookupSongs(tracks.map(t => t.id).filter(Boolean)).then(found => {
+    if (!alive) return;
+    tracks.forEach(t => {
+      const r = found[t.id];
+      if (!r) return;
+      const art = r.artworkUrl100 || '';
+      t.title = t.title || r.trackName;
+      t.artist = t.artist || r.artistName;
+      t.url = t.url || (r.trackViewUrl || '').split('&uo=')[0];
+      t.preview = r.previewUrl || '';
+      t.thumb = art.replace('100x100bb', '300x300bb');
+      t.art = art.replace('100x100bb', '600x600bb');
+      if (t.art) new Image().src = t.art;
+    });
+    ready = true;
+    el.classList.remove('loading');
+    paintRecords(); render();
+  }).catch(() => {
+    if (!alive) return;
+    ready = true; offline = true;
+    el.classList.remove('loading');
+    paintRecords(); render();
+  });
 }
 
 /* ---------- Konfetti ---------- */
