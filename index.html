@@ -7,7 +7,7 @@
 <title>Anjas Adventskalender ❤️</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --night: #070b18;
@@ -74,9 +74,39 @@
     font-size: clamp(.72rem, 1.6vh, .9rem); color: var(--muted); white-space: nowrap;
   }
   .countdown b { color: var(--text); font-weight: 600; }
+  .head-side { position: relative; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+
+  /* Barbarazweig neben dem Countdown */
+  .barbara { width: clamp(56px, 11vh, 92px); aspect-ratio: 2 / 3; margin-bottom: -4px; }
+  .bz-btn {
+    display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+    filter: drop-shadow(0 0 6px rgba(255, 170, 200, .18));
+    transition: transform .3s cubic-bezier(.2,1.4,.4,1), filter .3s;
+  }
+  .bz-btn:hover, .bz-btn:focus-visible { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(255, 170, 200, .4)); outline: none; }
+  .bz-btn.bloom { filter: drop-shadow(0 0 10px rgba(255, 170, 200, .45)); }
+  .bz-btn svg, .bz-stage svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .bz-sway { transform-origin: 50% 85%; animation: bz-sway 7s ease-in-out infinite alternate; }
+  @keyframes bz-sway { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
+  .bz-fall { animation: bz-fall 10s linear infinite; opacity: 0; }
+  @keyframes bz-fall {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    10%  { opacity: .9; }
+    100% { transform: translate(14px, 150px) rotate(320deg); opacity: 0; }
+  }
+  .bz-big { display: flex; align-items: center; justify-content: center; }
+  .bz-stage {
+    height: min(100%, 720px); aspect-ratio: 2 / 3; max-width: 100%;
+    filter: drop-shadow(0 0 18px rgba(255, 170, 200, .22));
+  }
+  @media (prefers-reduced-motion: reduce) { .bz-sway, .bz-fall { animation: none; } }
+
   @media (max-width: 640px) {
     header { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
     .countdown { padding: 6px 12px; }
+    /* am Handy steht der Zweig links neben dem Countdown, der bleibt mittig */
+    .head-side:has(.barbara:not([hidden])) { margin-top: 10px; }
+    .barbara { position: absolute; right: calc(100% + 6px); bottom: 0; width: 30px; margin: 0; }
   }
 
   /* ---------- Kalender ---------- */
@@ -560,6 +590,10 @@
   .rec.on-deck .rec-title { color: var(--aurora1); }
   .rec.on-deck .rec-title::before { content: '♫ '; }
 
+  /* ---------- Mitmach-Türchen (Bausteine aus tuerchen/*.js) ---------- */
+  .widget { position: relative; height: 100%; min-height: 0; }
+  .door-back.w-icon { background: linear-gradient(135deg, rgba(94,242,192,.25), rgba(195,139,255,.25)); }
+
   .confetti { position: fixed; z-index: 15; pointer-events: none; width: 8px; height: 12px; border-radius: 2px; }
   .confetti.heart { width: auto; height: auto; background: none; font-size: 16px; line-height: 1; }
 
@@ -572,7 +606,7 @@
     background: rgba(30,38,66,.9); border: 1px solid var(--line);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     font-size: .9rem; transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .25s;
-    max-width: 90vw; text-align: center;
+    width: max-content; max-width: 90vw; text-align: center;
   }
   .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 </style>
@@ -587,7 +621,10 @@
     <div class="eyebrow">Adventskalender 2026</div>
     <h1 id="greeting">Hallo Maus!</h1>
   </div>
-  <div class="countdown" id="countdown"></div>
+  <div class="head-side">
+    <div class="barbara" id="barbara" hidden></div>
+    <div class="countdown" id="countdown"></div>
+  </div>
 </header>
 
 <div class="stage"><main class="calendar" id="calendar"></main></div>
@@ -600,6 +637,27 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<script>
+/* Mitmach-Türchen: jeder Baustein in tuerchen/*.js meldet sich hier an */
+const WIDGETS = {};
+function registerWidget(name, def) { WIDGETS[name] = def; }
+</script>
+<script src="tuerchen/krampus.js"></script>
+<script src="tuerchen/stiefel.js"></script>
+<script src="tuerchen/gaensebluemchen.js"></script>
+<script src="tuerchen/schneekugel.js"></script>
+<script src="tuerchen/eisblumen.js"></script>
+<script src="tuerchen/sternenhimmel.js"></script>
+<script src="tuerchen/herbarium.js"></script>
+<script src="tuerchen/strauss.js"></script>
+<script src="tuerchen/adventskranz.js"></script>
+<script src="tuerchen/polaroid.js"></script>
+<script src="tuerchen/pusteblume.js"></script>
+<script src="tuerchen/puzzle.js"></script>
+<script src="tuerchen/ticket.js"></script>
+<script src="tuerchen/knospe.js"></script>
+<script src="tuerchen/barbarazweig.js"></script>
 
 <script>
 /* =====================================================================
@@ -619,6 +677,10 @@
                note:  (optional) ein Satz zum Lied
                Im Browser laufen Apples 30-Sekunden-Vorschauen, das ganze
                Lied gibt's mit einem Tipp auf „In Apple Music ↗"
+     widget: (optional) Mitmach-Türchen  { type: "…", … }
+             → die Bausteine liegen in tuerchen/<type>.js; was man bei
+               jedem einstellen kann, steht unten direkt beim jeweiligen Tag.
+               Alles mit  ✏️  solltest du dir anschauen / persönlicher machen.
 
    Bausteine für html:
      Bild:        <img src="bilder/tag2.jpg" alt="">
@@ -700,6 +762,236 @@ const DAYS = {
       { link: "https://music.apple.com/at/album/let-it-snow-let-it-snow-let-it-snow/1440830105?i=1440830243", title: "Let It Snow! Let It Snow! Let It Snow!", artist: "Dean Martin" }
     ]
   },
+  6: {
+    title: "Der Nikolaus war da!",
+    html: `
+      <p>Schau mal, wer heute Nacht vorbeigekommen ist 🎅 – und nebenbei ist heute auch schon der 2. Advent.</p>
+      <p>Hol alles aus dem Stiefel. Ganz unten wartet noch etwas.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "stiefel",
+      // ✏️ was im Stiefel steckt – icon (Emoji), Name und ein Satz dazu
+      items: [
+        { icon: "🍊", name: "Mandarine", note: "Süß, saftig und ein kleines bisschen sauer – wie du, wenn du Hunger hast 😄" },
+        { icon: "🥜", name: "Nüsse", note: "Weil du mich jeden Tag ein bisschen narrisch machst" },
+        { icon: "🍫", name: "Schoko-Nikolaus", note: "Den darfst du ganz allein essen. Versprochen." },
+        { icon: "🍪", name: "Lebkuchen", note: "Für die gemütlichen Abende auf der Couch" }
+      ],
+      // ✏️ das Gegenstück zur Krampus-Liste: alles Gute über sie
+      book: {
+        title: "Aus dem Goldenen Buch",
+        lines: [
+          "Hat mit Tobsimaus das Winterwunderland in Finnland erkundet ❄️",
+          "Hat in Langenlois den Riesenwurm bezwungen 🪱",
+          "Hat verziehen, dass der Adventskalender zu spät kam",
+          "Bringt Tobsimaus jeden Tag zum Lachen",
+          "Ist und bleibt die Allerbeste ❤️"
+        ],
+        sign: "Der Nikolaus"
+      },
+      // ✏️ nur drinlassen, wenn in ihrem echten Stiefel auch was steckt!
+      hint: "Und jetzt schau mal in deinen echten Stiefel 😉"
+    }
+  },
+  7: {
+    title: "Er liebt mich, er liebt mich nicht …",
+    html: `
+      <p>Weil du Blumen so gern hast, gibt's heute ein Gänseblümchen 🌼</p>
+      <p>Zupf ein Blütenblatt nach dem anderen – mal schauen, was rauskommt.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "gaensebluemchen",
+      petals: 12,                       // gerade Zahl → das letzte Blatt wäre „nicht“ … 😉
+      yes: "Er liebt mich",
+      no: "… er liebt mich nicht",
+      final: "Er liebt dich. Immer. ❤️"
+    }
+  },
+  8: {
+    title: "Schüttel mich!",
+    html: `
+      <p>Heute ist Feiertag – Zeit für ein bisschen Winterzauber ❄️</p>
+      <p>Schüttel die Schneekugel (am Handy einfach das ganze Handy) und schau, wer drin steckt.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "schneekugel",
+      // ✏️ eigenes Foto: z. B. bilder/tag8/schneekugel.jpg
+      src: "bilder/tag1/finnland-08.jpg",
+      focus: "35% 50%",                 // Bildausschnitt in der Kugel (waagrecht, senkrecht)
+      caption: "Wir zwei im Winterwunderland ❤️"
+    }
+  },
+  9: {
+    title: "Eisblumen …",
+    html: `
+      <p>Draußen ist es kalt geworden und das Fenster ist ganz zugefroren ❄️</p>
+      <p>Wisch die Eisblumen weg – oder versuch's mal mit ein bisschen warmer Luft …</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "eisblumen",
+      // ✏️ eigenes Foto: z. B. bilder/tag9/fenster.jpg
+      src: "bilder/tag1/finnland-12.jpg",
+      caption: "Dahinter wartet's warm ☀️"
+    }
+  },
+  10: {
+    title: "Unser Sternbild",
+    html: `
+      <p>Weißt du noch, die Nordlichter in Finnland? ✨ Heute gibt's einen ganzen Sternenhimmel.</p>
+      <p>Verbinde die Sterne der Reihe nach und schau, welches Sternbild entsteht.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "sternenhimmel",
+      shape: "heart",
+      name: "Sternbild »Wir zwei«",
+      message: "Egal wie weit weg – wir schauen auf dieselben Sterne.",
+      wish: "Wünsch dir was ✨"
+    }
+  },
+  11: {
+    title: "Mein kleines Herbarium",
+    html: `
+      <p>Für dich hab ich ein paar Blumen gepresst 🌸 – jede mit ihrer eigenen Bedeutung.</p>
+      <p>Blätter durch die Seiten. Und vielleicht hältst du sie auch mal gegen das Licht …</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "herbarium",
+      // flower: rose · vergissmeinnicht · lavendel · edelweiss · christrose
+      // secret: das Wasserzeichen, das man nur gegen das Licht sieht
+      pages: [
+        { flower: "rose", name: "Rose", meaning: "Liebe", text: "Die Klassikerin. Für jeden Tag, an dem ich mich wieder neu in dich verliebe.", secret: "Du" },
+        { flower: "vergissmeinnicht", name: "Vergissmeinnicht", meaning: "Erinnerung & Treue", text: "Damit du nie vergisst, wie gern ich dich hab.", secret: "bist" },
+        { flower: "lavendel", name: "Lavendel", meaning: "Ruhe & Hingabe", text: "Für die ruhigen Momente – mit dir sind das die schönsten.", secret: "meine" },
+        { flower: "edelweiss", name: "Edelweiß", meaning: "Mut & Abenteuer", text: "Für alle Abenteuer, die wir noch vor uns haben – von Finnland bis Langenlois und weiter.", secret: "Lieblings-" },
+        { flower: "christrose", name: "Christrose", meaning: "Hoffnung", text: "Sie blüht sogar mitten im Schnee. So wie du jeden grauen Tag schöner machst.", secret: "blume." }
+      ]
+    }
+  },
+  12: {
+    title: "Bind dir einen Strauß",
+    html: `
+      <p>Heute darfst du Floristin spielen 💐</p>
+      <p>Such dir deine Lieblingsblumen aus und bind dir deinen ganz eigenen Strauß.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "strauss",
+      min: 5, max: 12,                  // so viele Blumen dürfen in den Strauß
+      // ✏️ nur drinlassen, wenn du ihn dann wirklich kaufst!
+      final: "Diesen Strauß bekommst du – in echt. 💐",
+      shareTo: "Tobsimaus"
+    }
+  },
+  13: {
+    title: "Dritter Advent",
+    html: `
+      <p>Heute ist schon der dritte Advent 🕯️🕯️🕯️</p>
+      <p>Zünd die dritte Kerze an – die rosa Kerze, die für die Vorfreude steht.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "adventskranz",
+      sunday: 3,
+      message: "Noch 11 Tage bis Heiligabend – und ich freu mich auf jeden einzelnen mit dir.",
+      // ✏️ ein Wunsch, den du ihr dann auch erfüllst
+      wish: "Du hast einen Wunsch frei. Sag ihn mir – ich schau, was sich machen lässt ✨"
+    }
+  },
+  14: {
+    title: "Bitte lächeln!",
+    html: `
+      <p>Klick – ein Sofortbild ist rausgekommen 📸</p>
+      <p>Jetzt braucht es nur ein bisschen Geduld … oder du schüttelst es.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "polaroid",
+      // ✏️ eigenes Foto: z. B. bilder/tag14/polaroid.jpg
+      src: "bilder/tag1/finnland-13.jpg",
+      caption: "Einfach du ❤️"
+    }
+  },
+  15: {
+    title: "Wünsch dir was",
+    html: `
+      <p>Eine Pusteblume mitten im Winter 🌬️</p>
+      <p>Puste kräftig ins Handy (oder wisch über die Blume) und schau, wohin die Schirmchen fliegen.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "pusteblume",
+      // jedes Wort fliegt an einem eigenen Schirmchen davon
+      message: "Ich wünsch mir noch ganz viele Winter mit dir"
+    }
+  },
+  16: {
+    title: "Stück für Stück",
+    html: `
+      <p>Heute musst du ein bisschen puzzeln 🧩</p>
+      <p>Setz das Foto wieder zusammen.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "puzzle",
+      // ✏️ eigenes Foto: z. B. bilder/tag16/puzzle.jpg
+      src: "bilder/tag3/langenlois-05.jpg",
+      pieces: 12,                       // ungefähre Anzahl Teile
+      caption: "Zwischen Reben und Rosen 🌹"
+    }
+  },
+  18: {
+    title: "Eintrittskarte für zwei",
+    html: `
+      <p>Heute gibt's kein Foto, sondern ein Date 🎟️</p>
+      <p>Reiß den Abschnitt ab und schau, wohin es geht.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "ticket",
+      // ✏️ hier das echte Date eintragen
+      kind: "Kino",
+      event: "Ein Abend nur für uns zwei",
+      details: "Film deiner Wahl · Popcorn & Nachos inklusive 🍿",
+      when: "Einlösbar, wann du willst",
+      seat: "Reihe 7 · Platz 13 + 14",
+      note: "Ich freu mich drauf ❤️"
+    }
+  },
+  19: {
+    title: "Eine Knospe für dich",
+    html: `
+      <p>Eine kleine Knospe, nur für dich 🌷</p>
+      <p>Schau jeden Tag nach ihr – bis Heiligabend soll sie aufblühen.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "knospe",
+      from: 19, until: 24,              // am 19. zu, am 24. ganz offen
+      waiting: "Noch nicht ganz … komm morgen wieder 🌱",
+      // ✏️ erscheint, wenn sie am 24. ganz offen ist
+      final: "Frohe Weihnachten, Maus! Sie ist aufgeblüht – und jetzt schnell zu Türchen 24 🎁"
+    }
+  },
+  20: {
+    title: "Vierter Advent",
+    html: `
+      <p>Heute dürfen alle vier Kerzen brennen 🕯️🕯️🕯️🕯️</p>
+      <p>Zünd die letzte an – nur noch vier Tage bis Heiligabend!</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "adventskranz",
+      sunday: 4,
+      message: "Alle vier brennen – jetzt ist Weihnachten wirklich ganz nah.",
+      wish: "Und weil heute der letzte Advent ist: noch ein Wunsch frei ✨"
+    }
+  },
 };
 
 /* Monat & Jahr des Kalenders (Monat: 12 = Dezember) */
@@ -718,12 +1010,21 @@ const ORDER = [7, 15, 1, 22, 10, 3, 18, 24, 12, 5, 20, 9, 14, 2, 17, 11, 6, 21, 
    ===================================================================== */
 
 // Testmodus: index.html?test  → alle Türchen klickbar
-const TEST_MODE = new URLSearchParams(location.search).has('test');
+//   &datum=2026-12-19  so tun, als wäre heute dieser Tag (dann sind nur die Türchen bis dahin offen)
+//   &tag=5             Türchen 5 gleich öffnen
+//   &frisch            alles Gespeicherte vergessen (geöffnet, aufgedeckt, …)
+const PARAMS = new URLSearchParams(location.search);
+const TEST_MODE = PARAMS.has('test');
+const FAKE_NOW = TEST_MODE && /^\d{4}-\d{2}-\d{2}$/.test(PARAMS.get('datum') || '') ? new Date(PARAMS.get('datum') + 'T12:00:00') : null;
+function now() { return FAKE_NOW ? new Date(FAKE_NOW) : new Date(); }
+if (TEST_MODE && PARAMS.has('frisch')) {
+  try { Object.keys(localStorage).filter(k => k.startsWith('advent-')).forEach(k => localStorage.removeItem(k)); } catch {}
+}
 
 function unlockedUntil() {
-  if (TEST_MODE) return 24;
-  const now = new Date();
-  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  if (TEST_MODE && !FAKE_NOW) return 24;
+  const n = now();
+  const y = n.getFullYear(), m = n.getMonth() + 1, d = n.getDate();
   if (y > YEAR || (y === YEAR && m > MONTH)) return 24;
   if (y === YEAR && m === MONTH) return Math.min(d, 24);
   return 0;
@@ -733,6 +1034,12 @@ const STORAGE_KEY = 'advent-opened-' + YEAR;
 const SCRATCH_KEY = 'advent-scratched-' + YEAR;
 function loadList(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
 function saveList(key, l) { try { localStorage.setItem(key, JSON.stringify(l)); } catch {} }
+
+/* Gespeicherter Zustand der Mitmach-Türchen: { "5": { … }, "6": { … } } */
+const STATE_KEY = 'advent-state-' + YEAR;
+const dayState = (() => { try { return JSON.parse(localStorage.getItem(STATE_KEY)) || {}; } catch { return {}; } })();
+function stateFor(day) { return dayState[day] || (dayState[day] = {}); }
+function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(dayState)); } catch {} }
 
 const calendar = document.getElementById('calendar');
 const modalBg = document.getElementById('modalBg');
@@ -750,13 +1057,13 @@ function greeting(now) {
   if (y === YEAR && m === MONTH && d < 24) return `Schönen ${d}. Dezember, Maus!`;
   return 'Frohe Weihnachten, Maus!';
 }
-document.getElementById('greeting').textContent = greeting(new Date());
+document.getElementById('greeting').textContent = greeting(now());
 
 /* Countdown bis Heiligabend */
 (function () {
-  const now = new Date();
-  const xmas = new Date(now.getFullYear(), 11, 24);
-  const days = Math.ceil((xmas - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const n = now();
+  const xmas = new Date(n.getFullYear(), 11, 24);
+  const days = Math.ceil((xmas - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
   const el = document.getElementById('countdown');
   if (days > 1) el.innerHTML = `Noch <b>${days} Tage</b> bis Heiligabend`;
   else if (days === 1) el.innerHTML = `<b>Morgen</b> ist Heiligabend ✨`;
@@ -764,10 +1071,155 @@ document.getElementById('greeting').textContent = greeting(new Date());
   else el.innerHTML = `Frohe Weihnachten ❤️`;
 })();
 
+/* ---------- Werkzeugkasten für die Mitmach-Türchen ---------- */
+const kit = (() => {
+  const stops = new Set();
+  let ac = null;
+
+  /* ein gemeinsamer AudioContext; im Klick-Handler aufrufen, dann darf er auch am iPhone spielen */
+  function audio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ac) { try { ac = new AC(); } catch { return null; } }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  }
+
+  /* Mikrofon: start(onFrame) muss aus einem Klick/Tipp heraus aufgerufen werden.
+     onFrame({ level, rms, blowing }) läuft jedes Bild; level 0…1 (geglättet), blowing = kräftiges Pusten.
+     Liefert eine stop()-Funktion; schlägt fehl, wenn kein Zugriff erlaubt wird. */
+  const mic = {
+    supported: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext,
+    async start(onFrame) {
+      const a = audio();
+      if (!mic.supported || !a) throw new Error('kein Mikrofon');
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      if (a.state === 'suspended') await a.resume().catch(() => {});
+      const src = a.createMediaStreamSource(stream);
+      const an = a.createAnalyser();
+      an.fftSize = 1024; an.smoothingTimeConstant = .2;
+      src.connect(an);
+      const buf = new Float32Array(an.fftSize);
+      let raf = 0, level = 0, running = true;
+      const loop = () => {
+        if (!running) return;
+        an.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length);
+        const raw = Math.min(1, Math.max(0, (rms - .04) / .26));
+        level += (raw - level) * (raw > level ? .45 : .12);
+        try { onFrame({ level, rms, blowing: level > .18 }); } catch (err) { console.error(err); }
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+      const stop = () => {
+        if (!running) return;
+        running = false; cancelAnimationFrame(raf);
+        stream.getTracks().forEach(t => t.stop());
+        try { src.disconnect(); } catch {}
+        stops.delete(stop);
+      };
+      stops.add(stop);
+      return stop;
+    }
+  };
+
+  /* Bewegungssensor (Handy): request() muss aus einem Klick/Tipp heraus aufgerufen werden (iPhone fragt nach Erlaubnis).
+     onShake(cb): cb(stärke 0…1+, { x, y, z }) bei jeder Bewegung; x/y/z = Beschleunigung ohne Schwerkraft (m/s²), falls verfügbar.
+     onTilt(cb): cb({ beta, gamma }) – Neigung vor/zurück bzw. seitlich in Grad. Beide liefern eine off()-Funktion. */
+  const motion = {
+    supported: 'DeviceMotionEvent' in window && window.isSecureContext,
+    needsPermission: typeof (window.DeviceMotionEvent || {}).requestPermission === 'function',
+    granted: false,
+    async request() {
+      if (!motion.supported) return false;
+      if (!motion.needsPermission) return (motion.granted = true);
+      try {
+        const r = await DeviceMotionEvent.requestPermission();
+        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          await DeviceOrientationEvent.requestPermission().catch(() => {});
+        }
+        return (motion.granted = r === 'granted');
+      } catch { return false; }
+    },
+    onShake(cb) {
+      let prev = null;
+      const h = e => {
+        const g = e.accelerationIncludingGravity, a = e.acceleration;
+        if (!g || g.x == null) return;
+        const d = prev ? Math.hypot(g.x - prev.x, g.y - prev.y, g.z - prev.z) : 0;
+        prev = { x: g.x, y: g.y, z: g.z };
+        const lin = a && a.x != null ? { x: a.x, y: a.y, z: a.z } : { x: 0, y: 0, z: 0 };
+        try { cb(Math.max(0, (d - 2.5) / 14), lin); } catch (err) { console.error(err); }
+      };
+      addEventListener('devicemotion', h);
+      const off = () => { removeEventListener('devicemotion', h); stops.delete(off); };
+      stops.add(off);
+      return off;
+    },
+    onTilt(cb) {
+      const h = e => { if (e.beta != null) try { cb({ beta: e.beta, gamma: e.gamma }); } catch (err) { console.error(err); } };
+      addEventListener('deviceorientation', h);
+      const off = () => { removeEventListener('deviceorientation', h); stops.delete(off); };
+      stops.add(off);
+      return off;
+    }
+  };
+
+  return { audio, mic, motion, stopAll() { [...stops].forEach(s => s()); } };
+})();
+
+/* CSS der Bausteine einhängen */
+for (const [name, def] of Object.entries(WIDGETS)) {
+  if (!def.css) continue;
+  const s = document.createElement('style');
+  s.dataset.widget = name; s.textContent = def.css;
+  document.head.appendChild(s);
+}
+
+/* Was ein Baustein über „seinen“ Tag wissen darf (auch für die Rückseite & das Türchen im Kalender) */
+function widgetInfo(day) {
+  return {
+    day,
+    cfg: DAYS[day].widget,
+    state: stateFor(day),
+    now,
+    unlocked: day <= maxDay,
+    opened: opened.includes(day),
+    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches
+  };
+}
+
+/* … und was er beim Öffnen zusätzlich bekommt */
+function widgetContext(day) {
+  return Object.assign(widgetInfo(day), {
+    modal,
+    save: saveState,
+    repaintDoor: () => { if (wraps[day]) paintDoorBack(wraps[day], day); },
+    confetti: target => confetti(target && target.getBoundingClientRect ? target.getBoundingClientRect() : target),
+    toast: showToast,
+    audio: kit.audio,
+    mic: kit.mic,
+    motion: kit.motion
+  });
+}
+
 /* Rückseite eines Türchens: erstes Albumfoto, aufgedecktes Rubbelbild, Glitzerfolie oder Symbol */
 function paintDoorBack(wrap, day) {
   const entry = DAYS[day];
   const back = wrap.querySelector('.door-back');
+  if (entry && entry.widget) {
+    const def = WIDGETS[entry.widget.type];
+    back.className = 'door-back';
+    back.removeAttribute('style');
+    back.textContent = '';
+    if (def && def.doorBack) def.doorBack(back, widgetInfo(day));
+    else { back.classList.add('w-icon'); back.textContent = entry.widget.icon || (def && def.icon) || '❤️'; }
+    return;
+  }
   const cover = !entry ? null
     : entry.album && entry.album[0] ? entry.album[0].src
     : entry.scratch && scratched.includes(day) ? entry.scratch.src
@@ -791,6 +1243,8 @@ ORDER.forEach(day => {
   wrap.innerHTML = `<div class="door-back"></div><div class="door">${day}</div>`;
   paintDoorBack(wrap, day);
   wraps[day] = wrap;
+  const w = DAYS[day] && DAYS[day].widget, def = w && WIDGETS[w.type];
+  if (def && def.door) { try { def.door(wrap, widgetInfo(day)); } catch (err) { console.error(err); } }
 
   wrap.querySelector('.door').addEventListener('click', () => tryOpen(day, wrap));
   calendar.appendChild(wrap);
@@ -832,20 +1286,52 @@ function showDay(day) {
       <h2>${entry.title}</h2>
       <div class="m-body">${entry.html}</div>
     </div>`;
-  const media = entry.album ? 'album' : entry.scratch ? 'scratch' : entry.music ? 'music' : null;
+  const def = entry.widget && WIDGETS[entry.widget.type];
+  const media = entry.album ? 'album' : entry.scratch ? 'scratch' : entry.music ? 'music' : def ? 'widget' : null;
   modal.classList.toggle('has-media', !!media);
-  modalContent.innerHTML = media ? `<div class="m-media"><div class="${media}"></div></div>${text}` : text;
+  modal.dataset.widget = media === 'widget' ? entry.widget.type : '';
+  modalContent.innerHTML = media
+    ? `<div class="m-media"><div class="${media}${media === 'widget' ? ' w-' + entry.widget.type : ''}"></div></div>${text}`
+    : text;
+  modalBg.classList.add('show');
   if (media === 'album') buildAlbum(modalContent.querySelector('.album'), entry.album);
   if (media === 'scratch') buildScratch(modalContent.querySelector('.scratch'), day, entry.scratch);
   if (media === 'music') buildMusic(modalContent.querySelector('.music'), entry.music);
-  modalBg.classList.add('show');
+  if (media === 'widget') {
+    try {
+      const cleanup = def.build(modalContent.querySelector('.widget'), widgetContext(day));
+      if (typeof cleanup === 'function') mediaCleanup = cleanup;
+    } catch (err) { console.error(err); }
+  }
 }
 
-/* Aufräumen für Album/Rubbellos (Tastatur-Handler, ResizeObserver) */
+/* Sonder-Ansicht im selben Dialog (z. B. der Barbarazweig): Bild/Baustein links, Text rechts */
+function openPanel({ label, title, html, build }) {
+  if (mediaCleanup) { try { mediaCleanup(); } catch (err) { console.error(err); } mediaCleanup = null; }
+  shutDoor();
+  modal.classList.add('has-media');
+  modal.dataset.widget = 'panel';
+  modalContent.innerHTML = `
+    <div class="m-media"><div class="widget w-panel"></div></div>
+    <div class="m-text">
+      <div class="day-label">${label}</div>
+      <h2>${title}</h2>
+      <div class="m-body">${html}</div>
+    </div>`;
+  modalBg.classList.add('show');
+  try {
+    const cleanup = build && build(modalContent.querySelector('.widget'));
+    if (typeof cleanup === 'function') mediaCleanup = cleanup;
+  } catch (err) { console.error(err); }
+}
+
+/* Aufräumen für Album/Rubbellos/Plattenspieler/Mitmach-Türchen (Handler, Observer, Mikrofon, …) */
 let mediaCleanup = null;
 
 function closeModal() {
-  if (mediaCleanup) { mediaCleanup(); mediaCleanup = null; }
+  if (mediaCleanup) { try { mediaCleanup(); } catch (err) { console.error(err); } mediaCleanup = null; }
+  kit.stopAll();
+  modal.dataset.widget = '';
   modalBg.classList.remove('show');
   modalContent.querySelectorAll('video, audio').forEach(m => m.pause());
   modalContent.innerHTML = '';
@@ -1551,6 +2037,15 @@ function snow() {
 }
 addEventListener('resize', resize);
 resize(); snow();
+
+/* Barbarazweig im Kopfbereich (tuerchen/barbarazweig.js) */
+if (typeof buildBarbarazweig === 'function') {
+  try { buildBarbarazweig(document.getElementById('barbara'), { now, year: YEAR, openPanel, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }); }
+  catch (err) { console.error(err); }
+}
+
+/* Testmodus: &tag=5 öffnet gleich das Türchen */
+if (TEST_MODE && PARAMS.get('tag') && wraps[+PARAMS.get('tag')]) tryOpen(+PARAMS.get('tag'), wraps[+PARAMS.get('tag')]);
 </script>
 </body>
 </html>
