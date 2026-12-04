@@ -2,9 +2,9 @@
    Türchen 5 – Krampustag: „Das Sündenregister vom Krampus“
    Im Dunkeln mit der Taschenlampe den Krampus suchen → sein Sündenregister
    → Einspruch einlegen (alles abgelehnt … bis auf den letzten) → Freispruch
-   → Gutschein + Erinnerung an den Nikolausstiefel.
+   → Erinnerung an den Nikolausstiefel.
    Einstellungen in index.html bei DAYS[5].widget:
-     sins: [ "…", … ], verdict: "…", voucher: { title, text }, reminder: "…"
+     sins: [ "…", … ], verdict: "…", reminder: "…"
    ===================================================================== */
 (() => {
   const TAU = Math.PI * 2;
@@ -447,7 +447,7 @@
   .w-krampus .kr-bubble.bump { animation: krampus-bump .35s cubic-bezier(.2,1.6,.4,1); }
   @keyframes krampus-bump { from { transform: scale(.82); } }
 
-  /* rechte Spalte: Schriftrolle, Gutschein, Erinnerung */
+  /* rechte Spalte: Schriftrolle, Erinnerung */
   .w-krampus .kr-board { position: relative; min-height: 0; display: flex; flex-direction: column; gap: 2cqmin; justify-content: flex-start; }
   .w-krampus .kr-scroll { position: relative; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; filter: drop-shadow(0 12px 18px rgba(0,0,0,.55)); }
   .w-krampus .kr-scroll-in {
@@ -545,26 +545,9 @@
     60% { opacity: .95; }
     to { transform: translate(-50%, -50%) rotate(-13deg) scale(1); opacity: .9; }
   }
-  /* nach dem Freispruch wird die Liste kompakter, damit der Gutschein Platz hat */
-  .w-krampus .kr-scene.done .kr-sin { padding: .08em 0; }
-  .w-krampus .kr-scene.done .kr-text { font-size: clamp(.95rem, 4.3cqw, 1.3rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .w-krampus .kr-scene.done .kr-act { min-height: 1.75rem; width: 5.6rem; }
-  .w-krampus .kr-scene.done .kr-stamp { font-size: .6rem; }
-
   .w-krampus .kr-after { display: flex; flex-direction: column; gap: 1.4cqmin; flex-shrink: 0; }
   .w-krampus .kr-hint2 { align-self: center; }
-  .w-krampus .kr-voucher {
-    display: none; align-items: center; gap: .85em; padding: .7em 1em; border-radius: 14px;
-    border: 1.5px dashed rgba(255,179,138,.75);
-    background: linear-gradient(135deg, rgba(255,179,138,.14), rgba(150,20,35,.32)), rgba(26,10,13,.92);
-    box-shadow: 0 10px 28px rgba(0,0,0,.4); color: #fff;
-  }
-  .w-krampus .kr-voucher svg { width: 2.7em; height: 2.7em; flex-shrink: 0; }
-  .w-krampus .kr-voucher strong { display: block; font: italic 600 1.08rem/1.1 'Fraunces', serif; color: var(--warm); margin-bottom: .15em; }
-  .w-krampus .kr-voucher span { display: block; font-size: .86rem; line-height: 1.35; }
-  .w-krampus .kr-voucher em { display: block; font: 600 1rem/1 'Caveat', cursive; color: rgba(255,214,166,.75); margin-top: .25em; font-style: normal; }
   .w-krampus .kr-reminder { display: none; margin: 0; text-align: center; font: 700 clamp(1.15rem, 4.6cqmin, 1.5rem)/1.1 'Caveat', cursive; color: #ffd6a6; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-  .w-krampus .kr-scene.done .kr-voucher { display: flex; }
   .w-krampus .kr-scene.done .kr-reminder { display: block; }
   .w-krampus .kr-pop { animation: krampus-pop .6s cubic-bezier(.2,1.4,.4,1) both; }
   @keyframes krampus-pop { from { opacity: 0; transform: translateY(14px) scale(.92); } }
@@ -614,17 +597,12 @@
     .w-krampus .kr-paper { padding: 2.6cqmin 3.6cqmin 3cqmin; }
     .w-krampus .kr-title { font-size: clamp(1.4rem, 7cqw, 2.3rem); }
     .w-krampus .kr-sub { font-size: .66rem; }
-    .w-krampus .kr-text, .w-krampus .kr-scene.done .kr-text { font-size: clamp(1.1rem, 5.3cqw, 1.8rem); white-space: normal; overflow: visible; }
-    .w-krampus .kr-sin, .w-krampus .kr-scene.done .kr-sin { padding: .34em 0; }
-    .w-krampus .kr-act, .w-krampus .kr-scene.done .kr-act { min-height: 42px; width: 7.4rem; }
+    .w-krampus .kr-text { font-size: clamp(1.1rem, 5.3cqw, 1.8rem); }
+    .w-krampus .kr-sin { padding: .34em 0; }
+    .w-krampus .kr-act { min-height: 42px; width: 7.4rem; }
     .w-krampus .kr-appeal { font-size: .86rem; min-height: 42px; }
-    .w-krampus .kr-stamp, .w-krampus .kr-scene.done .kr-stamp { font-size: .8rem; }
+    .w-krampus .kr-stamp { font-size: .8rem; }
     .w-krampus .kr-par { font-size: .9rem; }
-    .w-krampus .kr-voucher { padding: .95em 1.25em; gap: 1em; }
-    .w-krampus .kr-voucher svg { width: 3.3em; height: 3.3em; }
-    .w-krampus .kr-voucher strong { font-size: 1.35rem; }
-    .w-krampus .kr-voucher span { font-size: 1rem; }
-    .w-krampus .kr-voucher em { font-size: 1.15rem; }
     .w-krampus .kr-reminder { font-size: clamp(1.3rem, 3cqw, 1.8rem); }
   }
   /* niedrige Fläche (Handy quer): alles etwas enger */
@@ -644,14 +622,9 @@
     .w-krampus .kr-scene.done .kr-act { width: 4.6rem; }
     .w-krampus .kr-scene.done .kr-stamp { font-size: .55rem; }
     .w-krampus .kr-bigstamp { font-size: 1.15rem; }
-    .w-krampus .kr-scene.done .kr-text { font-size: .9rem; }
+    .w-krampus .kr-scene.done .kr-text { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .w-krampus .kr-scene.done .kr-act { min-height: 1.35rem; }
     .w-krampus .kr-scene.done .kr-head-row { padding-bottom: .1em; margin-bottom: .1em; }
-    .w-krampus .kr-voucher { padding: .45em .8em; }
-    .w-krampus .kr-voucher svg { width: 2.1em; height: 2.1em; }
-    .w-krampus .kr-voucher strong { font-size: .95rem; }
-    .w-krampus .kr-voucher span { font-size: .78rem; line-height: 1.25; }
-    .w-krampus .kr-voucher em { display: none; }
     .w-krampus .kr-reminder { font-size: 1.05rem; }
   }
 
@@ -679,16 +652,6 @@
     .door-wrap.krampus-rattle .door { animation: none !important; }
   }`;
 
-  const hornIcon = `<svg viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M9 22 C4 16 3 9 6 3 C8 10 12 14 16 17 Z" fill="#f1e2c2" stroke="#7a5233" stroke-width="1"/>
-    <path d="M31 22 C36 16 37 9 34 3 C32 10 28 14 24 17 Z" fill="#f1e2c2" stroke="#7a5233" stroke-width="1"/>
-    <circle cx="20" cy="25" r="11" fill="#9c2a1f"/>
-    <path d="M14 22 l4 2 M26 22 l-4 2" stroke="#2b0c06" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="16" cy="25" r="1.8" fill="#ffd34d"/><circle cx="24" cy="25" r="1.8" fill="#ffd34d"/>
-    <path d="M15 30 q5 4 10 0" stroke="#2b0c06" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M19 31 q1 5 3 4 q1 -2 -1 -4" fill="#ff5d74"/>
-  </svg>`;
-
   registerWidget('krampus', {
     css,
     icon: '😈',
@@ -710,7 +673,6 @@
       const cfg = ctx.cfg || {};
       const sins = (Array.isArray(cfg.sins) && cfg.sins.length ? cfg.sins : DEFAULT_SINS).map(String);
       const verdict = cfg.verdict || 'Na gut … freigesprochen, weil du so süß bist.';
-      const voucher = Object.assign({ title: 'Gutschein', text: 'Der Krampus übernimmt eine Strafarbeit deiner Wahl' }, cfg.voucher || {});
       const reminder = cfg.reminder || '';
       const st = ctx.state;
       st.rejected = Array.isArray(st.rejected) ? st.rejected.filter(i => Number.isInteger(i) && i >= 0 && i < sins.length) : [];
@@ -761,10 +723,6 @@
               </div>
               <div class="kr-after">
                 <div class="kr-hint2 off gone">${T.appeal}</div>
-                <div class="kr-voucher" role="note">
-                  ${hornIcon}
-                  <div><strong>${esc(voucher.title)}</strong><span>${esc(voucher.text)}</span><em>einlösbar jederzeit · gez. der Krampus</em></div>
-                </div>
                 ${reminder ? `<p class="kr-reminder">${esc(reminder)}</p>` : ''}
               </div>
             </div>
@@ -778,7 +736,7 @@
       const scene = $('.kr-scene'), krampus = $('.kr-krampus'), bubble = $('.kr-bubble');
       const scroll = $('.kr-scroll'), paper = $('.kr-paper'), list = $('.kr-list');
       const dark = $('.kr-dark'), beam = $('.kr-beam'), hint = $('.kr-hint'), hint2 = $('.kr-hint2');
-      const voucherEl = $('.kr-voucher'), reminderEl = $('.kr-reminder');
+      const reminderEl = $('.kr-reminder');
       scene.style.setProperty('--kr-grunge', `url(${grunge()})`);
       paper.style.clipPath = jagged(rng(3));
 
@@ -940,7 +898,7 @@
           ctx.confetti(paper);
         }, 1100);
         later(() => {
-          [voucherEl, reminderEl].forEach((n, k) => { if (n && !ctx.reduced) { n.style.animationDelay = k * .25 + 's'; n.classList.add('kr-pop'); } });
+          if (reminderEl && !ctx.reduced) reminderEl.classList.add('kr-pop');
           busy = false;
         }, 1500);
       }

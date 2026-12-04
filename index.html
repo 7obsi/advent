@@ -643,7 +643,8 @@
 const WIDGETS = {};
 function registerWidget(name, def) { WIDGETS[name] = def; }
 </script>
-<script src="tuerchen/krampus.js"></script>
+<!-- Wird eine Türchen-Datei geändert: ?v= hochzählen, sonst nimmt der Browser evtl. noch die alte aus dem Cache -->
+<script src="tuerchen/krampus.js?v=2"></script>
 <script src="tuerchen/stiefel.js"></script>
 <script src="tuerchen/gaensebluemchen.js"></script>
 <script src="tuerchen/schneekugel.js"></script>
@@ -761,6 +762,25 @@ const DAYS = {
       { link: "https://music.apple.com/at/album/driving-home-for-christmas/64807098?i=64807078", title: "Driving Home for Christmas", artist: "Chris Rea" },
       { link: "https://music.apple.com/at/album/let-it-snow-let-it-snow-let-it-snow/1440830105?i=1440830243", title: "Let It Snow! Let It Snow! Let It Snow!", artist: "Dean Martin" }
     ]
+  },
+  5: {
+    title: "Der Krampus war da …",
+    html: `
+      <p>Heute ist Krampustag 😈 – und der Krampus hat das ganze Jahr über eine Liste über dich geführt.</p>
+      <p>Nimm die Taschenlampe und such ihn im Dunkeln … wenn du dich traust.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "krampus",
+      sins: [
+        "Hat das ganze Popcorn allein aufgegessen 🍿",
+        "Hat Tobsimaus' Zimmer verwüstet 🌪️",
+        "Will nie Musik hören 🔇",
+        "Hat den Wecker 5 Stunden lang snoozen lassen ⏰"
+      ],
+      verdict: "Na gut … freigesprochen, weil du so süß bist.",
+      reminder: "Vergiss nicht, heute Abend deinen Stiefel vor die Tür zu stellen 👢"
+    }
   },
   6: {
     title: "Der Nikolaus war da!",
