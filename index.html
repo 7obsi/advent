@@ -649,7 +649,7 @@ function registerWidget(name, def) { WIDGETS[name] = def; }
 <script src="tuerchen/gaensebluemchen.js"></script>
 <script src="tuerchen/schneekugel.js"></script>
 <script src="tuerchen/eisblumen.js"></script>
-<script src="tuerchen/sternenhimmel.js"></script>
+<script src="tuerchen/sternenhimmel.js?v=2"></script>
 <script src="tuerchen/herbarium.js"></script>
 <script src="tuerchen/strauss.js"></script>
 <script src="tuerchen/adventskranz.js"></script>
@@ -838,9 +838,8 @@ const DAYS = {
     `,
     widget: {
       type: "schneekugel",
-      // ✏️ eigenes Foto: z. B. bilder/tag8/schneekugel.jpg
-      src: "bilder/tag1/finnland-08.jpg",
-      focus: "35% 50%",                 // Bildausschnitt in der Kugel (waagrecht, senkrecht)
+      src: "bilder/tag8/schneekugel.jpg",
+      focus: "50% 50%",                 // Bildausschnitt in der Kugel (waagrecht, senkrecht)
       caption: "Wir zwei im Winterwunderland ❤️"
     }
   },
@@ -853,21 +852,23 @@ const DAYS = {
     `,
     widget: {
       type: "eisblumen",
-      // ✏️ eigenes Foto: z. B. bilder/tag9/fenster.jpg
-      src: "bilder/tag1/finnland-12.jpg",
-      caption: "Dahinter wartet's warm ☀️"
+      src: "bilder/tag9/vesuv.jpg",
+      caption: "Genauso eisig wie am Vesuv 🌋🥶"
     }
   },
   10: {
     title: "Unser Sternbild",
     html: `
       <p>Weißt du noch, die Nordlichter in Finnland? ✨ Heute gibt's einen ganzen Sternenhimmel.</p>
-      <p>Verbinde die Sterne der Reihe nach und schau, welches Sternbild entsteht.</p>
+      <p>Irgendwo da oben versteckt sich unser Sternbild – aber nicht jeder Stern gehört dazu. Finde die 12 richtigen und schau, was entsteht 😉</p>
       <p class="signature">Deine kleine Tobsimaus</p>
     `,
     widget: {
       type: "sternenhimmel",
       shape: "heart",
+      numbers: false,                   // ohne Zahlen: die richtigen Sterne finden (beliebige Reihenfolge)
+      decoys: 14,                       // Lockvogel-Sterne, die nicht dazugehören – je mehr, desto kniffliger
+      starScale: 1.25,                  // Herz-Sterne etwas größer als die Lockvögel (1 = gleich groß)
       name: "Sternbild »Wir zwei«",
       message: "Egal wie weit weg – wir schauen auf dieselben Sterne.",
       wish: "Wünsch dir was ✨"

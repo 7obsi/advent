@@ -1,5 +1,9 @@
 /* Türchen 10 – Sternenhimmel
    Nummerierte Sterne der Reihe nach verbinden (tippen oder durchziehen) → ein Herz-Sternbild.
+   Rätsel (cfg.decoys): zusätzliche Lockvogel-Sterne tragen dieselben Zahlen (nie die 1) –
+   welcher davon zum Sternbild gehört, muss man an der Form erraten. Danach verblassen sie.
+   Ohne Zahlen (cfg.numbers: false): die richtigen Sterne zwischen den Lockvögeln finden – in beliebiger
+   Reihenfolge antippen; gefundene Nachbarn verbinden sich, bis das ganze Sternbild dasteht.
    Versteckt: danach fliegen ab und zu Sternschnuppen vorbei – wer eine antippt, darf sich was wünschen. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
@@ -69,7 +73,7 @@
 .w-sternenhimmel .sh-rubber { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 2 7; opacity: .75; }
 
 .w-sternenhimmel .sh-stars { position: absolute; inset: 0; pointer-events: none; }
-.w-sternenhimmel .sh-star { position: absolute; width: 0; height: 0; --s: clamp(18px, 6.2cqmin, 30px); }
+.w-sternenhimmel .sh-star { position: absolute; width: 0; height: 0; --s: calc(clamp(18px, 6.2cqmin, 30px) * var(--k, 1)); }
 .w-sternenhimmel .sh-spark {
   position: absolute; width: var(--s); height: var(--s); left: calc(var(--s) / -2); top: calc(var(--s) / -2);
   fill: #fff; overflow: visible;
@@ -89,7 +93,13 @@
   font: 600 clamp(10px, 2.7cqmin, 13px)/1 'Inter', system-ui, sans-serif;
   color: rgba(238,241,251,.62); text-shadow: 0 1px 4px #000; transition: opacity .6s, color .3s;
 }
-.w-sternenhimmel .sh-star.sh-next .sh-num { color: var(--aurora1); }
+.w-sternenhimmel .sh-star.sh-next .sh-num, .w-sternenhimmel .sh-star.sh-cand .sh-num { color: var(--aurora1); }
+.w-sternenhimmel .sh-decoy { transition: opacity 1.6s ease .3s; }
+.w-sternenhimmel .sh-sky.sh-done .sh-decoy { opacity: .18; }
+.w-sternenhimmel .sh-done .sh-decoy .sh-spark { animation: none; }
+.w-sternenhimmel .sh-nonum .sh-num { display: none; }
+.w-sternenhimmel .sh-decoy.sh-miss { opacity: .32; }
+.w-sternenhimmel .sh-decoy.sh-miss .sh-spark { animation: none; }
 .w-sternenhimmel .sh-star.sh-on .sh-num { opacity: .3; }
 .w-sternenhimmel .sh-done .sh-num { opacity: 0; }
 .w-sternenhimmel .sh-star.sh-wrong { animation: sternenhimmel-shake .45s; }
@@ -179,9 +189,10 @@
     const shape = Array.isArray(cfg.points) && cfg.points.length >= 3 ? customShape(cfg.points) : heartShape(cfg.stars || 12);
     const n = shape.pts.length;
     const id = 'sh' + (++uid);
+    const findMode = cfg.numbers === false;          // ohne Zahlen: richtige Sterne finden statt der Reihe nach
 
     el.innerHTML = `
-      <div class="sh-sky" role="application" aria-label="Sternenhimmel: verbinde die Sterne der Reihe nach">
+      <div class="sh-sky${findMode ? ' sh-nonum' : ''}" role="application" aria-label="${findMode ? 'Sternenhimmel: finde die Sterne unseres Sternbilds' : 'Sternenhimmel: verbinde die Sterne der Reihe nach'}">
         <canvas class="sh-bg" aria-hidden="true"></canvas>
         <svg class="sh-svg" aria-hidden="true">
           <defs>
@@ -221,16 +232,31 @@
     $('.sh-msg').textContent = cfg.message;
     wishEl.textContent = cfg.wish;
 
-    const stars = shape.pts.map((p, i) => {
+    function starEl(label, k, decoy) {
       const d = document.createElement('div');
-      d.className = 'sh-star';
-      d.style.setProperty('--d', (-((i * 0.83) % 3.2)).toFixed(2) + 's');
-      d.innerHTML = `<span class="sh-halo"></span><svg class="sh-spark" viewBox="-10 -10 20 20" aria-hidden="true"><path d="${SPARK}"/></svg><span class="sh-num">${i + 1}</span>`;
+      d.className = decoy ? 'sh-star sh-decoy' : 'sh-star';
+      d.style.setProperty('--d', (-((k * 0.83) % 3.2)).toFixed(2) + 's');
+      d.innerHTML = `<span class="sh-halo"></span><svg class="sh-spark" viewBox="-10 -10 20 20" aria-hidden="true"><path d="${SPARK}"/></svg><span class="sh-num">${label}</span>`;
       starsBox.appendChild(d);
-      return { el: d, num: d.querySelector('.sh-num'), nx: p[0], ny: p[1], x: 0, y: 0 };
+      return d;
+    }
+    const starScale = Math.max(.5, Math.min(2, +cfg.starScale || 1));   // Sternbild-Sterne größer als die Lockvögel
+    const stars = shape.pts.map((p, i) => {
+      const d = starEl(i + 1, i, false);
+      if (starScale !== 1) d.style.setProperty('--k', starScale);
+      return { el: d, num: d.querySelector('.sh-num'), label: i + 1, nx: p[0], ny: p[1], x: 0, y: 0 };
     });
+    // Lockvögel: dieselben Zahlen 2 … n noch einmal (die 1 bleibt eindeutig, damit der Anfang klar ist)
+    const nDecoys = Math.max(0, Math.min(3 * (n - 1), Math.round(+cfg.decoys) || 0));
+    const decoys = Array.from({ length: nDecoys }, (_, k) => {
+      const label = 2 + (k % (n - 1));
+      const d = starEl(label, n + k * 1.7, true);
+      return { el: d, num: d.querySelector('.sh-num'), label, decoy: true, hidden: false, x: -999, y: -999 };
+    });
+    const all = stars.concat(decoys);
 
     let alive = true, done = false, seq = [];
+    const found = new Set(), missed = new Set();      // nur im Finde-Modus
     let w = 0, h = 0, box = { x: 0, y: 0, w: 0, h: 0, cx: 0, cy: 0 };
 
     /* ---------- Klänge ---------- */
@@ -390,6 +416,7 @@
         s.num.style.setProperty('--nx', (dx / L * off).toFixed(1) + 'px');
         s.num.style.setProperty('--ny', (dy / L * off).toFixed(1) + 'px');
       });
+      placeDecoys(textSpace, off);
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       [['x1', box.x], ['y1', box.y], ['x2', box.x + bw], ['y2', box.y + bh]].forEach(([k, v]) => grad.setAttribute(k, v));
       [['cx', box.cx], ['cy', box.y + bh * .42], ['r', bw * .62]].forEach(([k, v]) => fillGrad.setAttribute(k, v));
@@ -400,6 +427,39 @@
       wishEl.style.maxWidth = (bw * .62) + 'px';
       renderLines();
       if (resized) sizeCanvas();
+    }
+
+    /* Lockvögel verteilen: wiederholbarer Zufall, mit Abstand zu allen anderen Sternen (eindeutig antippbar)
+       und nie auf der Strecke vom Vorgänger zum echten Stern derselben Zahl (sonst stört er beim Durchziehen) */
+    function segDist(x, y, a, b) {
+      const vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / L2));
+      return Math.hypot(x - a.x - t * vx, y - a.y - t * vy);
+    }
+    function placeDecoys(textSpace, off) {
+      if (!decoys.length) return;
+      const r = rng(1012 + decoys.length);
+      const sep = hitR() * 2.2, pad = Math.max(24, off + 10);
+      const x0 = pad, x1 = w - pad;
+      const y0 = Math.max(pad, h * .05), y1 = Math.min(h - textSpace, h * .86) - pad * .5;
+      const placed = stars.map(s => [s.x, s.y]);
+      decoys.forEach(d => {
+        const a = stars[d.label - 2], b = stars[d.label - 1];
+        d.hidden = true;
+        for (let t = 0; t < 800 && y1 > y0; t++) {
+          const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0);
+          if (placed.some(([px, py]) => Math.hypot(px - x, py - y) < sep)) continue;
+          if (segDist(x, y, a, b) < sep * .75) continue;
+          d.x = x; d.y = y; d.hidden = false;
+          placed.push([x, y]);
+          break;
+        }
+        d.el.style.display = d.hidden ? 'none' : '';
+        d.el.style.left = d.x + 'px'; d.el.style.top = d.y + 'px';
+        const dx = d.x - box.cx, dy = d.y - box.cy, L = Math.hypot(dx, dy) || 1;
+        d.num.style.setProperty('--nx', (dx / L * off).toFixed(1) + 'px');
+        d.num.style.setProperty('--ny', (dy / L * off).toFixed(1) + 'px');
+      });
     }
 
     function lineEl(a, b) {
@@ -413,6 +473,7 @@
     }
     function renderLines() {
       linesG.textContent = '';
+      if (findMode) { for (let k = 0; k < n; k++) if (found.has(k) && found.has((k + 1) % n)) lineEl(stars[k], stars[(k + 1) % n]); return; }
       for (let k = 1; k < seq.length; k++) lineEl(stars[seq[k - 1]], stars[seq[k]]);
     }
     function addLine(a, b) {
@@ -426,13 +487,27 @@
 
     const expected = () => done ? -1 : seq.length < n ? seq.length : 0;
     function paintStars() {
-      const next = expected();
+      if (findMode) {
+        stars.forEach((s, i) => s.el.classList.toggle('sh-on', found.has(i)));
+        decoys.forEach((d, k) => d.el.classList.toggle('sh-miss', missed.has(n + k)));
+        return;
+      }
+      const next = expected(), want = next >= 0 ? next + 1 : -1;
       stars.forEach((s, i) => {
         s.el.classList.toggle('sh-on', seq.includes(i));
-        s.el.classList.toggle('sh-next', i === next);
+        // mit Lockvögeln verrät kein pulsierender Ring mehr den richtigen Stern
+        s.el.classList.toggle('sh-next', i === next && !decoys.length);
       });
+      // alle Sterne mit der gesuchten Zahl leuchten auf – welcher davon passt, ist das Rätsel
+      all.forEach(s => s.el.classList.toggle('sh-cand', decoys.length > 0 && s.label === want && !(s.decoy && s.hidden)));
     }
     function paintHint() {
+      if (findMode) {
+        hint.textContent = done ? ''
+          : found.size === 0 ? 'Tipp die Sterne an, die zu unserem Sternbild gehören'
+          : `${found.size} von ${n} Sternen gefunden ✨`;
+        return;
+      }
       hint.textContent = done ? ''
         : seq.length === 0 ? 'Fang bei der 1 an – tippen oder durchziehen'
         : seq.length === n ? 'Und zurück zur 1 ✨'
@@ -446,9 +521,14 @@
       const r = sky.getBoundingClientRect();
       return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height };
     }
+    /* Index in all[]: 0 … n-1 sind die echten Sterne, danach die Lockvögel */
     function hitStar(p) {
       let best = -1, bd = Infinity;
-      stars.forEach((s, i) => { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; best = i; } });
+      all.forEach((s, i) => {
+        if (s.decoy && s.hidden) return;
+        const d = Math.hypot(s.x - p.x, s.y - p.y);
+        if (d < bd) { bd = d; best = i; }
+      });
       return bd <= hitR() ? best : -1;
     }
     function pop(i) {
@@ -457,10 +537,30 @@
       setTimeout(() => e.classList.remove('sh-pop'), 520);
     }
     function wrong(i) {
-      const e = stars[i].el;
+      const s = all[i], e = s.el;
       e.classList.remove('sh-wrong'); void e.offsetWidth; e.classList.add('sh-wrong');
       thud();
+      if (s.decoy && s.label === expected() + 1) hint.textContent = `Falsche ${s.label} – die gehört zu einem anderen Sternbild 😉`;
     }
+    const isDecoyOfNext = i => i >= n && all[i].label === expected() + 1;
+    function find(i) {
+      if (i >= n) {                                   // Lockvogel
+        wrong(i);
+        missed.add(i);
+        paintStars();
+        hint.textContent = 'Der gehört nicht dazu 😉';
+        return;
+      }
+      if (found.has(i)) { pop(i); return; }
+      found.add(i);
+      // mit schon gefundenen Nachbarn im Sternbild verbinden (Linie wächst vom Nachbarn zum neuen Stern)
+      [(i + n - 1) % n, (i + 1) % n].forEach(j => { if (found.has(j)) addLine(stars[j], stars[i]); });
+      chime(found.size - 1);
+      pop(i);
+      if (found.size === n) complete(false);
+      else { paintStars(); paintHint(); }
+    }
+
     function connect(i) {
       const prev = seq.length ? seq[seq.length - 1] : -1;
       seq.push(i);
@@ -488,6 +588,7 @@
       e.preventDefault();
       const p = local(e), i = hitStar(p);
       if (i < 0) return;
+      if (findMode) { find(i); return; }             // nur antippen – Durchziehen würde das Rätsel aushebeln
       const next = expected(), end = seq.length ? seq[seq.length - 1] : -1;
       if (i === next) connect(i);
       else if (i !== end) { wrong(i); return; }
@@ -502,6 +603,9 @@
       if (next >= 0 && Math.hypot(stars[next].x - p.x, stars[next].y - p.y) <= hitR()) {
         connect(next);
         if (done) return;
+      } else if (decoys.length) {
+        const i = hitStar(p);
+        if (i >= 0 && isDecoyOfNext(i)) { wrong(i); endDrag(); return; }
       }
       updateRubber(p);
     });
@@ -613,13 +717,13 @@
       meteorsBox.textContent = '';
       tip.classList.remove('sh-show');
       wishEl.classList.remove('sh-show');
-      done = false; seq = [];
+      done = false; seq = []; found.clear(); missed.clear();
       sky.classList.remove('sh-done');
       renderLines(); paintStars(); paintHint();
     });
 
     /* ---------- Start ---------- */
-    if (st.done) seq = [...Array(n).keys(), 0];
+    if (st.done) { seq = [...Array(n).keys(), 0]; for (let k = 0; k < n; k++) found.add(k); }
     layout();
     paintStars(); paintHint();
     if (st.done) complete(true);
@@ -646,6 +750,15 @@
       const P = shape.pts.map(([x, y]) => [(ox + x * bw).toFixed(1), (oy + y * bh).toFixed(1)]);
       const r = rng(5);
       const dust = Array.from({ length: 26 }, () => `<circle cx="${(r() * 100).toFixed(1)}" cy="${(r() * 100).toFixed(1)}" r="${(r() * .7 + .25).toFixed(2)}" fill="#fff" opacity="${(r() * .5 + .2).toFixed(2)}"/>`).join('');
+      // solange das Rätsel offen ist, mischen sich Lockvögel unter die Herz-Sterne (sonst verrät die Tür die Form)
+      const want = done ? 0 : Math.max(0, Math.min(30, Math.round(+(info.cfg && info.cfg.decoys)) || 0));
+      const lure = [];
+      for (let t = 0; t < 600 && lure.length < want; t++) {
+        const x = 6 + r() * 88, y = 6 + r() * 88;
+        if (P.concat(lure).some(([px, py]) => Math.hypot(px - x, py - y) < 11)) continue;
+        lure.push([x.toFixed(1), y.toFixed(1)]);
+      }
+      P.push(...lure);
       back.classList.add('sternenhimmel-back');
       back.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${dust}
         ${done ? `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="rgba(255,150,200,.14)" stroke="#5ef2c0" stroke-width="1.4" stroke-linejoin="round" style="filter: drop-shadow(0 0 2px #5ef2c0)"/>` : ''}
