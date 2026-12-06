@@ -650,7 +650,7 @@ function registerWidget(name, def) { WIDGETS[name] = def; }
 <script src="tuerchen/schneekugel.js"></script>
 <script src="tuerchen/eisblumen.js"></script>
 <script src="tuerchen/sternenhimmel.js?v=2"></script>
-<script src="tuerchen/herbarium.js"></script>
+<script src="tuerchen/tauben.js"></script>
 <script src="tuerchen/strauss.js"></script>
 <script src="tuerchen/adventskranz.js?v=3"></script>
 <script src="tuerchen/polaroid.js"></script>
@@ -875,22 +875,22 @@ const DAYS = {
     }
   },
   11: {
-    title: "Mein kleines Herbarium",
+    title: "Taubenalarm!",
     html: `
-      <p>Für dich hab ich ein paar Blumen gepresst 🌸 – jede mit ihrer eigenen Bedeutung.</p>
-      <p>Blätter durch die Seiten. Und vielleicht hältst du sie auch mal gegen das Licht …</p>
+      <p>Achtung, Taubenalarm! 🕊️ Die Viecher sind wieder überall.</p>
+      <p>Zeig ihnen, wer hier das Sagen hat – du hast 30 Sekunden. Tauben mit Weihnachtsmütze zählen dreifach 🎅</p>
       <p class="signature">Deine kleine Tobsimaus</p>
     `,
     widget: {
-      type: "herbarium",
-      // flower: rose · vergissmeinnicht · lavendel · edelweiss · christrose
-      // secret: das Wasserzeichen, das man nur gegen das Licht sieht
-      pages: [
-        { flower: "rose", name: "Rose", meaning: "Liebe", text: "Die Klassikerin. Für jeden Tag, an dem ich mich wieder neu in dich verliebe.", secret: "Du" },
-        { flower: "vergissmeinnicht", name: "Vergissmeinnicht", meaning: "Erinnerung & Treue", text: "Damit du nie vergisst, wie gern ich dich hab.", secret: "bist" },
-        { flower: "lavendel", name: "Lavendel", meaning: "Ruhe & Hingabe", text: "Für die ruhigen Momente – mit dir sind das die schönsten.", secret: "meine" },
-        { flower: "edelweiss", name: "Edelweiß", meaning: "Mut & Abenteuer", text: "Für alle Abenteuer, die wir noch vor uns haben – von Finnland bis Langenlois und weiter.", secret: "Lieblings-" },
-        { flower: "christrose", name: "Christrose", meaning: "Hoffnung", text: "Sie blüht sogar mitten im Schnee. So wie du jeden grauen Tag schöner machst.", secret: "blume." }
+      type: "tauben",
+      seconds: 30,                      // so lange dauert eine Runde
+      // ✏️ Spruch am Ende: [ab so vielen Punkten, "Text"]
+      ranks: [
+        [0, "Die Tauben lachen dich aus 🙈"],
+        [1, "Aufwärmrunde – die Tauben sind noch nicht beeindruckt."],
+        [5, "Nicht schlecht! Die Tauben werden nervös 😬"],
+        [10, "Scharfschützin! Kein Gurren mehr weit und breit 🎯"],
+        [16, "Taubenschreck! 🏆 Davon erzählen die sich noch jahrelang."]
       ]
     }
   },
