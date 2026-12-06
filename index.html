@@ -652,7 +652,7 @@ function registerWidget(name, def) { WIDGETS[name] = def; }
 <script src="tuerchen/sternenhimmel.js?v=2"></script>
 <script src="tuerchen/herbarium.js"></script>
 <script src="tuerchen/strauss.js"></script>
-<script src="tuerchen/adventskranz.js"></script>
+<script src="tuerchen/adventskranz.js?v=3"></script>
 <script src="tuerchen/polaroid.js"></script>
 <script src="tuerchen/pusteblume.js"></script>
 <script src="tuerchen/puzzle.js"></script>
@@ -919,6 +919,7 @@ const DAYS = {
     widget: {
       type: "adventskranz",
       sunday: 3,
+      fire: true,                       // versteckt: brennendes Zündholz auf dem Kranz liegen lassen → er fängt Feuer
       message: "Noch 11 Tage bis Heiligabend – und ich freu mich auf jeden einzelnen mit dir.",
       // ✏️ ein Wunsch, den du ihr dann auch erfüllst
       wish: "Du hast einen Wunsch frei. Sag ihn mir – ich schau, was sich machen lässt ✨"
