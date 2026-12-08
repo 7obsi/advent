@@ -844,16 +844,23 @@ const DAYS = {
     }
   },
   9: {
-    title: "Eisblumen …",
+    title: "Taubenalarm!",
     html: `
-      <p>Draußen ist es kalt geworden und das Fenster ist ganz zugefroren ❄️</p>
-      <p>Wisch die Eisblumen weg – oder versuch's mal mit ein bisschen warmer Luft …</p>
+      <p>Achtung, Taubenalarm! 🕊️ Die Viecher sind wieder überall.</p>
+      <p>Zeig ihnen, wer hier das Sagen hat – du hast 30 Sekunden. Tauben mit Weihnachtsmütze zählen dreifach 🎅</p>
       <p class="signature">Deine kleine Tobsimaus</p>
     `,
     widget: {
-      type: "eisblumen",
-      src: "bilder/tag9/vesuv.jpg",
-      caption: "Genauso eisig wie am Vesuv 🌋🥶"
+      type: "tauben",
+      seconds: 30,                      // so lange dauert eine Runde
+      // ✏️ Spruch am Ende: [ab so vielen Punkten, "Text"]
+      ranks: [
+        [0, "Die Tauben lachen dich aus 🙈"],
+        [1, "Aufwärmrunde – die Tauben sind noch nicht beeindruckt."],
+        [5, "Nicht schlecht! Die Tauben werden nervös 😬"],
+        [10, "Scharfschützin! Kein Gurren mehr weit und breit 🎯"],
+        [16, "Taubenschreck! 🏆 Davon erzählen die sich noch jahrelang."]
+      ]
     }
   },
   10: {
@@ -875,23 +882,16 @@ const DAYS = {
     }
   },
   11: {
-    title: "Taubenalarm!",
+    title: "Eisblumen …",
     html: `
-      <p>Achtung, Taubenalarm! 🕊️ Die Viecher sind wieder überall.</p>
-      <p>Zeig ihnen, wer hier das Sagen hat – du hast 30 Sekunden. Tauben mit Weihnachtsmütze zählen dreifach 🎅</p>
+      <p>Draußen ist es kalt geworden und das Fenster ist ganz zugefroren ❄️</p>
+      <p>Wisch die Eisblumen weg – oder versuch's mal mit ein bisschen warmer Luft …</p>
       <p class="signature">Deine kleine Tobsimaus</p>
     `,
     widget: {
-      type: "tauben",
-      seconds: 30,                      // so lange dauert eine Runde
-      // ✏️ Spruch am Ende: [ab so vielen Punkten, "Text"]
-      ranks: [
-        [0, "Die Tauben lachen dich aus 🙈"],
-        [1, "Aufwärmrunde – die Tauben sind noch nicht beeindruckt."],
-        [5, "Nicht schlecht! Die Tauben werden nervös 😬"],
-        [10, "Scharfschützin! Kein Gurren mehr weit und breit 🎯"],
-        [16, "Taubenschreck! 🏆 Davon erzählen die sich noch jahrelang."]
-      ]
+      type: "eisblumen",
+      src: "bilder/tag9/vesuv.jpg",
+      caption: "Genauso eisig wie am Vesuv 🌋🥶"
     }
   },
   12: {
