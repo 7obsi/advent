@@ -658,6 +658,8 @@ function registerWidget(name, def) { WIDGETS[name] = def; }
 <script src="tuerchen/puzzle.js"></script>
 <script src="tuerchen/ticket.js"></script>
 <script src="tuerchen/knospe.js"></script>
+<script src="tuerchen/zugfahrt.js"></script>
+<script src="tuerchen/fotoautomat.js"></script>
 <script src="tuerchen/barbarazweig.js"></script>
 
 <script>
@@ -967,22 +969,73 @@ const DAYS = {
       caption: "Zwischen Reben und Rosen 🌹"
     }
   },
-  18: {
-    title: "Eintrittskarte für zwei",
+  17: {
+    title: "Nachtzug zu mir",
     html: `
-      <p>Heute gibt's kein Foto, sondern ein Date 🎟️</p>
-      <p>Reiß den Abschnitt ab und schau, wohin es geht.</p>
+      <p>Heute Abend steigst du in Amsterdam in den Nachtzug – und morgen früh hab ich dich endlich hier in Wien 🚆🌙</p>
+      <p>Damit die Fahrt schneller vergeht: Zug-Bingo, ein neues Spiel und Revanche bei der Taubenjagd.</p>
       <p class="signature">Deine kleine Tobsimaus</p>
     `,
     widget: {
-      type: "ticket",
-      // ✏️ hier das echte Date eintragen
-      kind: "Kino",
-      event: "Ein Abend nur für uns zwei",
-      details: "Film deiner Wahl · Popcorn & Nachos inklusive 🍿",
-      when: "Einlösbar, wann du willst",
-      seat: "Reihe 7 · Platz 13 + 14",
-      note: "Ich freu mich drauf ❤️"
+      type: "zugfahrt",
+      from: "Amsterdam", to: "Wien",
+      depart: "2026-12-17T19:00", arrive: "2026-12-18T10:00",
+      // Orte unterwegs (nur Deko): Anteil der Strecke 0 … 1
+      stops: [["Köln", .22], ["Frankfurt", .4], ["Nürnberg", .58], ["Passau", .78], ["Linz", .86]],
+      // ✏️ 16 Bingo-Felder: [Emoji, Text]
+      bingo: [
+        ["📢", "Verspätungs­durchsage"],
+        ["⛪", "Kölner Dom gesehen"],
+        ["🪥", "Zähneputzen im Zug"],
+        ["🎧", "Freiwillig Musik gehört"],
+        ["🇩🇪", "Grenze nach Deutschland"],
+        ["😴", "Jemand schnarcht"],
+        ["💬", "Nachricht von Tobsimaus"],
+        ["🌅", "Sonnen­aufgang"],
+        ["🛏️", "Bett gemacht"],
+        ["🌉", "Über den Rhein"],
+        ["🍫", "Heimlich genascht"],
+        ["🇦🇹", "Wieder in Österreich"],
+        ["🌙", "Mitternacht noch wach"],
+        ["📸", "Selfie für Tobsimaus"],
+        ["🌊", "Die Donau gesehen"],
+        ["🗣️", "„Grüß Gott“ vom Schaffner"]
+      ],
+      // ✏️ erste Bingo-Reihe / volle Karte
+      line: "Bingo! 🎉 Bei der Ankunft gibt's ein Bussi extra.",
+      full: "Volle Karte! 🏆 Offiziell Nachtzug-Profi – und gleich bei mir.",
+      // ✏️ Untertitel zum Countdown, je nach Uhrzeit
+      ride: "Mach's dir gemütlich 🛋️",
+      night: "Schlaf gut, Maus 🌙 Ich zähl die Stunden.",
+      morning: "Guten Morgen ☀️ Nicht mehr lang!",
+      soon: "Gleich da! Ich wart am Bahnsteig auf dich 😘",
+      arrived: "Endlich bist du da ❤️",
+      // Spruch nach dem Lokführerin-Spiel: [ab so vielen Punkten, "Text"]
+      ranks: [
+        [0, "Der Zug steht noch im Depot 😅"],
+        [5, "Regionalzug-Niveau 🚃 – da geht noch was!"],
+        [12, "Fernverkehr! 🚄 Die Fahrgäste sind begeistert."],
+        [20, "Nachtzug-Kapitänin 🌙 Sicher durch jeden Tunnel."],
+        [30, "Legendäre Lokführerin 🏆 Davon erzählt man sich noch in Wien."]
+      ],
+      // 🕊️ dritter Reiter: Taubenjagd mit Einstellungen & Rekord von Tag 9 (Revanche!) – ohne Ton, im Nachtzug wird geschlafen
+      tauben: { from: 9, sound: false }
+    }
+  },
+  18: {
+    title: "Fotoautomat für zwei",
+    html: `
+      <p>Endlich bist du da ❤️ Dieses Türchen ist nicht nur für dich – das machen wir zu zweit.</p>
+      <p>Ab in den Fotoautomaten: vier Bilder, vier Posen. Handy hoch, und beide ins Bild!</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "fotoautomat",
+      names: "Maus & Tobsimaus",
+      caption: "Wien · 18.12.2026",
+      // ✏️ eine Pose pro Bild (höchstens 4)
+      poses: [["😊", "Lächeln!"], ["😜", "Grimasse!"], ["🥳", "Endlich zusammen!"], ["😘", "Bussi!"]],
+      done: "Unser erstes Foto vom Wochenende 💕"
     }
   },
   19: {
@@ -1014,11 +1067,33 @@ const DAYS = {
       wish: "Und weil heute der letzte Advent ist: noch ein Wunsch frei ✨"
     }
   },
+  21: {
+    title: "Eintrittskarte für zwei",
+    html: `
+      <p>Heute gibt's kein Foto, sondern ein Date 🎟️</p>
+      <p>Reiß den Abschnitt ab und schau, wohin es geht.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "ticket",
+      // ✏️ hier das echte Date eintragen
+      kind: "Kino",
+      event: "Ein Abend nur für uns zwei",
+      details: "Film deiner Wahl · Popcorn & Nachos inklusive 🍿",
+      when: "Einlösbar, wann du willst",
+      seat: "Reihe 7 · Platz 13 + 14",
+      note: "Ich freu mich drauf ❤️"
+    }
+  },
 };
 
 /* Monat & Jahr des Kalenders (Monat: 12 = Dezember) */
 const YEAR = 2026;
 const MONTH = 12;
+
+/* Türchen, die erst zu einer bestimmten Uhrzeit aufgehen (sonst um Mitternacht).
+   18: sie kommt am 18. um 10 Uhr mit dem Nachtzug in Wien an – bis 12 Uhr bleibt Türchen 17 das aktuelle */
+const UNLOCK_AT = { 18: "2026-12-18T12:00" };
 
 /* Große Türchen (2 x 2) und breite Türchen (2 x 1, nur auf breiten Bildschirmen) */
 const BIG_DOORS  = [6, 24];
@@ -1033,23 +1108,35 @@ const ORDER = [7, 15, 1, 22, 10, 3, 18, 24, 12, 5, 20, 9, 14, 2, 17, 11, 6, 21, 
 
 // Testmodus: index.html?test  → alle Türchen klickbar
 //   &datum=2026-12-19  so tun, als wäre heute dieser Tag (dann sind nur die Türchen bis dahin offen)
+//   &datum=2026-12-17T23:30   … auch mit Uhrzeit (sonst 12:00)
 //   &tag=5             Türchen 5 gleich öffnen
 //   &frisch            alles Gespeicherte vergessen (geöffnet, aufgedeckt, …)
 const PARAMS = new URLSearchParams(location.search);
 const TEST_MODE = PARAMS.has('test');
-const FAKE_NOW = TEST_MODE && /^\d{4}-\d{2}-\d{2}$/.test(PARAMS.get('datum') || '') ? new Date(PARAMS.get('datum') + 'T12:00:00') : null;
+const FAKE_NOW = (() => {
+  const m = TEST_MODE && (PARAMS.get('datum') || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/);
+  return m ? new Date(+m[1], m[2] - 1, +m[3], m[4] ? +m[4] : 12, m[5] ? +m[5] : 0) : null;
+})();
 function now() { return FAKE_NOW ? new Date(FAKE_NOW) : new Date(); }
 if (TEST_MODE && PARAMS.has('frisch')) {
   try { Object.keys(localStorage).filter(k => k.startsWith('advent-')).forEach(k => localStorage.removeItem(k)); } catch {}
 }
 
+/* "2026-12-18T12:00" → lokale Zeit */
+function parseTime(s) {
+  const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : null;
+}
+function unlockAt(day) { return UNLOCK_AT[day] ? parseTime(UNLOCK_AT[day]) : null; }
+
 function unlockedUntil() {
   if (TEST_MODE && !FAKE_NOW) return 24;
   const n = now();
-  const y = n.getFullYear(), m = n.getMonth() + 1, d = n.getDate();
-  if (y > YEAR || (y === YEAR && m > MONTH)) return 24;
-  if (y === YEAR && m === MONTH) return Math.min(d, 24);
-  return 0;
+  const y = n.getFullYear(), m = n.getMonth() + 1;
+  let d = y > YEAR || (y === YEAR && m > MONTH) ? 24 : y === YEAR && m === MONTH ? Math.min(n.getDate(), 24) : 0;
+  // Türchen mit eigener Uhrzeit (UNLOCK_AT) gehen erst dann auf
+  while (d > 0 && unlockAt(d) && n < unlockAt(d)) d--;
+  return d;
 }
 
 const STORAGE_KEY = 'advent-opened-' + YEAR;
@@ -1068,7 +1155,7 @@ const modalBg = document.getElementById('modalBg');
 const modal = document.getElementById('modal');
 const modalContent = document.getElementById('modalContent');
 const toast = document.getElementById('toast');
-const maxDay = unlockedUntil();
+let maxDay = unlockedUntil();
 let opened = loadList(STORAGE_KEY);
 let scratched = loadList(SCRATCH_KEY);
 
@@ -1221,6 +1308,8 @@ function widgetContext(day) {
     modal,
     save: saveState,
     repaintDoor: () => { if (wraps[day]) paintDoorBack(wraps[day], day); },
+    // Einstellungen & Spielstand eines anderen Mitmach-Türchens (z. B. Revanche bei der Taubenjagd von Tag 9)
+    widgetOf: d => DAYS[d] && DAYS[d].widget ? { cfg: DAYS[d].widget, state: stateFor(d) } : null,
     confetti: target => confetti(target && target.getBoundingClientRect ? target.getBoundingClientRect() : target),
     toast: showToast,
     audio: kit.audio,
@@ -1282,11 +1371,17 @@ function shutDoor() {
 }
 
 function tryOpen(day, wrap) {
+  if (day > maxDay) maxDay = unlockedUntil();   // Seite war schon länger offen – vielleicht ist es inzwischen so weit
   if (day > maxDay) {
-    const diff = day - maxDay;
+    const n = now(), at = unlockAt(day);
+    const today = n.getFullYear() === YEAR && n.getMonth() + 1 === MONTH ? n.getDate() : maxDay;
+    const diff = day - Math.max(maxDay, today);
+    const pad = v => String(v).padStart(2, '0');
     showToast(maxDay === 0
       ? 'Geduld – der Kalender startet am 1. Dezember 🎄'
-      : `Noch ${diff} ${diff === 1 ? 'Tag' : 'Tage'} warten … 😉`);
+      : at && at.toDateString() === n.toDateString()
+        ? `Türchen ${day} geht heute um ${pad(at.getHours())}:${pad(at.getMinutes())} Uhr auf … 😉`
+        : `Noch ${diff} ${diff === 1 ? 'Tag' : 'Tage'} warten … 😉`);
     wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
     return;
   }
