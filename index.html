@@ -656,8 +656,9 @@ function registerWidget(name, def) { WIDGETS[name] = def; }
 <script src="tuerchen/polaroid.js"></script>
 <script src="tuerchen/pusteblume.js"></script>
 <script src="tuerchen/puzzle.js"></script>
-<script src="tuerchen/ticket.js"></script>
-<script src="tuerchen/knospe.js"></script>
+<script src="tuerchen/kaffeehaus.js?v=1"></script>
+<script src="tuerchen/salzburg.js?v=1"></script>
+<script src="tuerchen/pizza.js?v=2"></script>
 <script src="tuerchen/zugfahrt.js"></script>
 <script src="tuerchen/fotoautomat.js"></script>
 <script src="tuerchen/barbarazweig.js"></script>
@@ -1039,18 +1040,33 @@ const DAYS = {
     }
   },
   19: {
-    title: "Eine Knospe für dich",
+    title: "Pizzeria Tobsimaus",
     html: `
-      <p>Eine kleine Knospe, nur für dich 🌷</p>
-      <p>Schau jeden Tag nach ihr – bis Heiligabend soll sie aufblühen.</p>
+      <p>Heute Abend gehen wir Pizza essen 🍕 – aber vorher musst du selbst an den Ofen.</p>
+      <p>In der Pizzeria Tobsimaus warten vier sehr spezielle Gäste. Schürze an, Teig in die Luft!</p>
       <p class="signature">Deine kleine Tobsimaus</p>
     `,
     widget: {
-      type: "knospe",
-      from: 19, until: 24,              // am 19. zu, am 24. ganz offen
-      waiting: "Noch nicht ganz … komm morgen wieder 🌱",
-      // ✏️ erscheint, wenn sie am 24. ganz offen ist
-      final: "Frohe Weihnachten, Maus! Sie ist aufgeblüht – und jetzt schnell zu Türchen 24 🎁"
+      type: "pizza",
+      // ✏️ die Gäste: who = Emoji, want = Zutat: Anzahl, no = verboten, free = Belag nach Wahl
+      //    Zutaten (alle vegetarisch): kaese, paprika, pilze, oliven, mais, pfefferoni, basilikum, ananas
+      orders: [
+        { who: "🐭", name: "Tobsimaus", say: "Paprika, Champignons, viel Käse – und KEINE Ananas!!!",
+          want: { kaese: 3, paprika: 5, pilze: 3 }, no: ["ananas"],
+          yay: "Mamma mia, genau so! 😍", ok: "Sehr fein 😋 Fast so gut wie du.",
+          meh: "Hm … essbar. Ich hab dich trotzdem lieb 😅", nope: "ANANAS?! 😱 Wir müssen reden." },
+        { who: "🕊️", name: "Die Taube von Tag 9", say: "Gurr. Mais. Gaaanz viel Mais. Gurr.",
+          want: { mais: 6, kaese: 1 },
+          yay: "Gurrrr 🥹 Die Taubenjagd ist dir verziehen.", ok: "Gurr 👍", meh: "Gurr … 😒" },
+        { who: "😈", name: "Der Krampus", say: "Extra scharf! Und Oliven – schwarz wie meine Seele. Kein Grünzeug!",
+          want: { pfefferoni: 4, oliven: 5, kaese: 2 }, no: ["basilikum"],
+          yay: "Höllisch gut! 🔥 Du kommst auf die brave Liste.", ok: "Hmpf. Gar nicht schlecht.",
+          meh: "Das kommt ins Sündenregister 📜", nope: "Grünzeug?! 🌿😠 Ab ins Sündenregister!" },
+        { who: "❤️", name: "Maus", say: "Und die letzte ist für dich – beleg sie genau so, wie du sie magst!", free: true,
+          yay: "Die schönste Pizza des Abends 🥰", ok: "Mjam! Die schaut gut aus 😋", meh: "Mutig … aber deine Pizza, deine Regeln 😄" }
+      ],
+      // ✏️ erscheint nach der letzten Pizza
+      done: "Und heute Abend backt mal jemand anders für uns 🍕❤️"
     }
   },
   20: {
@@ -1063,26 +1079,38 @@ const DAYS = {
     widget: {
       type: "adventskranz",
       sunday: 4,
+      fire: true,                       // versteckt: wie an Tag 13 – Zündholz auf dem Kranz liegen lassen → Feuer, Figur löscht
       message: "Alle vier brennen – jetzt ist Weihnachten wirklich ganz nah.",
       wish: "Und weil heute der letzte Advent ist: noch ein Wunsch frei ✨"
     }
   },
   21: {
-    title: "Eintrittskarte für zwei",
+    title: "Ein Tisch für zwei",
     html: `
-      <p>Heute gibt's kein Foto, sondern ein Date 🎟️</p>
-      <p>Reiß den Abschnitt ab und schau, wohin es geht.</p>
+      <p>Bevor wir heute Abend nach Salzburg fahren, machen wir's uns noch gemütlich: Kaffeehaus-Date ☕</p>
+      <p>Der Herr Ober wartet schon. Bestell, was dein Herz begehrt – eingelöst wird gleich heute.</p>
       <p class="signature">Deine kleine Tobsimaus</p>
     `,
     widget: {
-      type: "ticket",
-      // ✏️ hier das echte Date eintragen
-      kind: "Kino",
-      event: "Ein Abend nur für uns zwei",
-      details: "Film deiner Wahl · Popcorn & Nachos inklusive 🍿",
-      when: "Einlösbar, wann du willst",
-      seat: "Reihe 7 · Platz 13 + 14",
-      note: "Ich freu mich drauf ❤️"
+      type: "kaffeehaus",
+      date: "Montag, 21. Dezember 2026",
+      // ✏️ steht so auf ihrem Bon
+      where: "ein Wiener Kaffeehaus – verrat ich noch nicht 😉",
+      after: "Spaziergang durch die Innenstadt",
+      evening: "gemeinsam mit dem Zug nach Salzburg 🚆"
+    }
+  },
+  22: {
+    title: "Endlich wieder in Salzburg",
+    html: `
+      <p>Endlich wieder in Salzburg 🏔️ Gestern Abend sind wir angekommen – und heute bist du endlich wieder dahoam.</p>
+      <p>Deine Stadt schläft aber noch. Mach ihr die Lichter an: drei Orte, an denen ich in den nächsten Tagen mit dir sein will.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "salzburg"
+      // ✏️ eigene Texte pro Ort gehen so:
+      // places: [{ k: "festung", say: "…", yay: "…" }, { k: "markt", … }, { k: "salzach", … }]
     }
   },
 };
