@@ -661,6 +661,7 @@ function registerWidget(name, def) { WIDGETS[name] = def; }
 <script src="tuerchen/pizza.js?v=2"></script>
 <script src="tuerchen/zugfahrt.js"></script>
 <script src="tuerchen/fotoautomat.js"></script>
+<script src="tuerchen/floetenkonzert.js?v=1"></script>
 <script src="tuerchen/barbarazweig.js"></script>
 
 <script>
@@ -1111,6 +1112,21 @@ const DAYS = {
       type: "salzburg"
       // ✏️ eigene Texte pro Ort gehen so:
       // places: [{ k: "festung", say: "…", yay: "…" }, { k: "markt", … }, { k: "salzach", … }]
+    }
+  },
+  23: {
+    title: "Ein Konzert nur für dich",
+    html: `
+      <p>Heute spielt meine Familie für dich auf 🎶 Die Blockflöten sind gestimmt, dein Platz ist reserviert: erste Reihe, Mitte.</p>
+      <p>Mach den Vorhang auf und genieß das Konzert. Rosen auf die Bühne werfen ist ausdrücklich erlaubt 🌹</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "floetenkonzert",
+      music: "bilder/tag23/konzert.m4a",
+      env: "bilder/tag23/konzert-env.js",   // Lautstärke & Tonanfänge, aus der Aufnahme berechnet
+      start: 17                             // ab Sekunde 17 setzen die Flöten ein – vorher stehen alle still
+      // title: "…"                         // Name des Stücks fürs Programm (sonst „Weihnachtliche Flötenmusik“)
     }
   },
 };
