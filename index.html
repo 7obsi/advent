@@ -662,6 +662,7 @@ function registerWidget(name, def) { WIDGETS[name] = def; }
 <script src="tuerchen/zugfahrt.js"></script>
 <script src="tuerchen/fotoautomat.js"></script>
 <script src="tuerchen/floetenkonzert.js?v=1"></script>
+<script src="tuerchen/bescherung.js?v=1"></script>
 <script src="tuerchen/barbarazweig.js"></script>
 
 <script>
@@ -1127,6 +1128,24 @@ const DAYS = {
       env: "bilder/tag23/konzert-env.js",   // Lautstärke & Tonanfänge, aus der Aufnahme berechnet
       start: 17                             // ab Sekunde 17 setzen die Flöten ein – vorher stehen alle still
       // title: "…"                         // Name des Stücks fürs Programm (sonst „Weihnachtliche Flötenmusik“)
+    }
+  },
+  24: {
+    title: "Das Christkind war da",
+    html: `
+      <p>Frohe Weihnachten, Maus! 🎄</p>
+      <p>Hinter der Wohnzimmertür raschelt und knistert es schon die ganze Zeit … Läute das Glöckchen, dann weiß das Christkind, dass du da bist.</p>
+      <p class="signature">Deine kleine Tobsimaus</p>
+    `,
+    widget: {
+      type: "bescherung",
+      foto: "bilder/tag1/finnland-08.jpg",   // hängt im Goldrahmen an der Wand
+      fotoText: "Wir zwei im Schnee in Finnland",
+      geschenke: [   // Kärtchen in den Geschenken: links rot, rechts grün, vorne blau
+        "Psst … das bekommst du, wenn wir uns das nächste Mal sehen ❤️",
+        "Das hier auch – das packen wir beim nächsten Wiedersehen gemeinsam aus ✨",
+        "Und das kleine? Gibt’s auch beim nächsten Mal – gegen ein Bussi 😘"
+      ]
     }
   },
 };
